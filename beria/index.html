@@ -259,7 +259,7 @@ body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
   .hero-desc p.tag{text-wrap:balance}
   .hero-side .hero-cta{margin-top:var(--m)}
   .panes{top:var(--m);left:var(--m);right:var(--sr,30rem);bottom:var(--bt,15rem);justify-content:flex-start;align-items:flex-start}
-  .pane{max-width:none;height:100%}
+  .panes .pane{max-width:none;height:100%}   /* .panes raises it above .pane-l's 56rem cap further down */
   body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bb,9rem) + var(--m));
     justify-content:flex-end;align-items:flex-end}
   /* The Join panel is as narrow as the button row: tighter insides, the address on one line */
