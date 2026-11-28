@@ -252,11 +252,14 @@ body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
   .banner{--m:clamp(4.25rem,7vh,5.5rem)}
   .banner .wrap{grid-template-columns:minmax(0,1fr) auto;padding-right:var(--m);padding-bottom:var(--m)}
   .hero-desc{width:0;min-width:100%}
+  /* The status, uptime and build pills never widen the column: the uptime bar's blocks shrink to fit instead */
+  .statusrow{width:0;min-width:100%}
+  .banner .uptime:not(.build){display:flex;box-sizing:border-box;max-width:100%}
+  .banner .uptime:not(.build) .bar{flex:1;min-width:0;grid-template-columns:repeat(48,minmax(0,1fr))}
   .hero-desc p.tag{text-wrap:balance}
   .hero-side .hero-cta{margin-top:var(--m)}
   .panes{top:var(--m);left:var(--m);right:var(--sr,30rem);bottom:var(--bt,15rem);justify-content:flex-start;align-items:flex-start}
-  .pane-wide,#p-about{max-width:none}
-  #p-about{height:100%}
+  .pane{max-width:none;height:100%}
   body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bb,9rem) + var(--m));
     justify-content:flex-end;align-items:flex-end}
   /* The Join panel is as narrow as the button row: tighter insides, the address on one line */
@@ -269,7 +272,7 @@ body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
   #p-join .join{gap:.5rem}
   #p-join .pane-foot{margin-top:.9rem;padding-top:.8rem;font-size:.92rem}
   .banner h1{position:absolute;left:var(--m);bottom:calc(var(--m) - var(--bd,0px));
-    font-size:calc(var(--m) * 2.55);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
+    font-size:var(--bfs,calc(var(--m) * 2.55));line-height:1;letter-spacing:-.04em;margin:0 0 0 var(--bl,-.05em)}
   body:not([data-view="home"]) .banner h1{opacity:1}
 }
 /* Actions inside panels: the same moonlit pill as Join the server */
@@ -745,16 +748,21 @@ function layoutPanes(){
   bn.style.setProperty("--bb", Math.max(0, Math.round(bn.offsetHeight - jump.y)) + "px");   // banner bottom to the Join button's top
   var h1 = $("srvname"), cs = getComputedStyle(h1), g = parseFloat(cs.left);
   if (cs.position === "absolute" && g > 0) {
-    // Where the letters of "Beria" sit inside its box, from the font's metrics
-    var fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs, A = .92 * fs, D = .29 * fs, ink = .7 * fs;
+    // "Beria": letters one gap above the bottom edge, their top level with the top of the Join button.
+    // Font metrics per pixel of font size (canvas at 100px), then scale to the height available.
+    var A = .92, D = .29, ink = .7, bl = -.05;
     try {
-      var c = document.createElement("canvas").getContext("2d"); c.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+      var c = document.createElement("canvas").getContext("2d"); c.font = cs.fontWeight + " 100px " + cs.fontFamily;
       var mt = c.measureText(CONFIG.name);
-      if (mt.fontBoundingBoxAscent) { A = mt.fontBoundingBoxAscent; D = mt.fontBoundingBoxDescent; }
-      if (mt.actualBoundingBoxAscent) ink = mt.actualBoundingBoxAscent;
+      if (mt.fontBoundingBoxAscent) { A = mt.fontBoundingBoxAscent / 100; D = mt.fontBoundingBoxDescent / 100; }
+      if (mt.actualBoundingBoxAscent) ink = mt.actualBoundingBoxAscent / 100;
+      if (mt.actualBoundingBoxLeft !== undefined) bl = mt.actualBoundingBoxLeft / 100;   // the "B" starts this far right of its box (negative)
     } catch (e) {}
-    bn.style.setProperty("--bd", (D + (lh - A - D) / 2).toFixed(1) + "px");          // baseline above the box's bottom
-    bn.style.setProperty("--bt", Math.round(g + ink + g) + "px");                    // panels end one gap above the letters
+    var bb = bn.offsetHeight - jump.y, want = Math.max(g, bb - g), fs = want / ink;     // letter height wanted, font size
+    bn.style.setProperty("--bfs", fs.toFixed(1) + "px");
+    bn.style.setProperty("--bl", (fs * bl).toFixed(1) + "px");                       // so the letter itself starts at the gap
+    bn.style.setProperty("--bd", (fs * (D + (1 - A - D) / 2)).toFixed(1) + "px");     // baseline above the box's bottom (line-height 1)
+    bn.style.setProperty("--bt", Math.round(g + want + g) + "px");                   // panels end one gap above the letters
     bn.style.setProperty("--sr", Math.round(bn.offsetWidth - sp.x + g) + "px");      // and one gap left of the right column
     bn.style.setProperty("--sw", Math.round(sd.offsetWidth) + "px");                 // the Join panel takes the column's place
   }
