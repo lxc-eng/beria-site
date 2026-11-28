@@ -241,6 +241,20 @@ body:not([data-view="home"]) .banner h1{opacity:.16}
   .panes{top:4.25rem;left:.6rem;right:.6rem}
   .pane{border-radius:1.2rem}
 }
+/* Desktop: panels open with the same margin (--m) at the top, left and right, and the same margin again above the
+   top edge of the Join the server button (--bb, measured in layoutPanes), so they never touch it. Map and About fill that area. While a
+   panel is open the two lines above the button step aside. The name fills the space under the panels (--bb + --m),
+   lined up with their left edge. */
+@media (min-width:64.0625rem){
+  .banner{--m:clamp(4.25rem,7vh,5.5rem)}
+  .panes{top:var(--m);left:var(--m);right:var(--m);bottom:calc(var(--bb,9rem) + var(--m));justify-content:flex-start;align-items:flex-start}
+  .pane-wide,#p-about{max-width:none}
+  #p-about{height:100%}
+  body:not([data-view="home"]) .hero-side .kicker-side,body:not([data-view="home"]) .hero-side p.tag{display:none}
+  .banner h1{position:absolute;left:var(--m);bottom:0;height:calc(var(--bb,9rem) + var(--m));display:flex;align-items:center;
+    font-size:calc((var(--bb,9rem) + var(--m)) * .8);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
+  body:not([data-view="home"]) .banner h1{opacity:1}
+}
 /* Actions inside panels: the same moonlit pill as Join the server */
 .act{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.75rem 1.3rem;border-radius:999px;border:0;cursor:pointer;
   background:#ece7d6;color:#0b1020;font:600 .98rem/1 var(--sans);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:background .25s,transform .15s}
@@ -705,6 +719,11 @@ $("banner").addEventListener("scroll", function(){ this.scrollTop = 0; this.scro
 function layoutPanes(){
   var b = $("banner").getBoundingClientRect(), side = document.querySelector(".hero-side").getBoundingClientRect();
   $("main").style.setProperty("--pb", Math.max(0, Math.round(b.bottom - side.top + 14)) + "px");
+  // Desktop bottom band: from the top edge of the Join the server button down to the bottom of the banner.
+  // Measured from layout offsets, not the screen, so the button's slide-in animation doesn't skew it.
+  var bn = $("banner"), y = 0, el = $("jump");
+  while (el && el !== bn) { y += el.offsetTop; el = el.offsetParent; }
+  bn.style.setProperty("--bb", Math.max(0, Math.round(bn.offsetHeight - y)) + "px");
 }
 window.addEventListener("resize", layoutPanes);
 if (window.ResizeObserver) new ResizeObserver(layoutPanes).observe(document.querySelector(".hero-side"));
