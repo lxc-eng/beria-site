@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beria | Enshrouded Server</title>
 <meta name="description" content="Beria is a private, modded Enshrouded dedicated server. Install Kiln, enter the Beria code, switch the mods on, and join.">
-<meta name="theme-color" content="#0c1426">
+<meta name="theme-color" content="#070b16">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,398 +22,723 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/vale-bg-2560.webp" imagesrcset="img/vale-bg-1600.webp 1600w, img/vale-bg-2560.webp 2560w" imagesizes="100vw">
 <style>
+/* ============================================================
+   Beria — moonlit ruins, ember light.
+   Palette: night ink, moonlight, mist, ember, lichen.
+   ============================================================ */
 :root{
-  --bg:#0c1426; --surface:#141f38; --ink:#e2e9f7; --muted:#8fa2c4; --line:#253556;
-  --lichen:#7ea6f2; --ember:#e08a3c; --ember-ink:#1a1208;
-  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --night:#070b16;        /* page */
+  --deep:#0b1222;         /* panels */
+  --surface:#111a30;      /* fields, cards */
+  --surface-2:#16213b;
+  --ink:#e7ecf6;          /* moonlight text */
+  --muted:#93a1bd;        /* mist */
+  --faint:#5d6b88;
+  --line:rgba(147,161,189,.16);
+  --line-2:rgba(147,161,189,.26);
+  --lichen:#8fb3f5;       /* links */
+  --ember:#f0913a;        /* the one warm accent */
+  --ember-hi:#ffc98a;
+  --ember-glow:rgba(255,150,60,.35);
+  --ok:#5fd38a; --warn:#e7b555; --bad:#e86b5d;
+  --serif:"Cormorant Garamond","Cormorant",Garamond,"Times New Roman",serif;
   --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  box-sizing:border-box;
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+  --r-lg:16px; --r-md:10px; --r-sm:7px;
+  --ease:cubic-bezier(.2,.7,.2,1);
   color-scheme:dark;
 }
-@media not all{
-  :root:not([data-theme="light"]){
-    --bg:#0c1426; --surface:#141f38; --ink:#e2e9f7; --muted:#8fa2c4; --line:#253556;
-    --lichen:#7ea6f2; --ember:#e08a3c; --ember-ink:#1a1208; color-scheme:dark;
-  }
-}
-:root[data-never]{
-  --bg:#0c1426; --surface:#141f38; --ink:#e2e9f7; --muted:#8fa2c4; --line:#253556;
-  --lichen:#7ea6f2; --ember:#e08a3c; --ember-ink:#1a1208; color-scheme:dark;
-}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-html{background:var(--bg)}
-body{margin:0;background:transparent;color:var(--ink);font:400 1.0625rem/1.6 var(--sans)}
-/* Fixed page backdrop: the art stays still while the bordered panels scroll over it */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(8,12,26,.62),rgba(8,12,26,.72)),url(img/page-bg.jpg) center 40%/cover no-repeat}
-a{color:var(--lichen)}
-:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
-.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+html{background:var(--night);-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
+body{margin:0;height:100%;overflow:hidden;background:transparent;color:var(--ink);font:400 1.0625rem/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Fixed page backdrop: the key art stays still, darkened, while panels scroll over it */
+body::after{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.035;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--lichen);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{color:#b9cffa}
+b,strong{font-weight:600;color:#f3f6fb}
+::selection{background:rgba(240,145,58,.35);color:#fff}
+:focus-visible{outline:2px solid var(--ember-hi);outline-offset:3px;border-radius:4px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 clamp(1.1rem,4vw,2rem)}
+.skip{position:absolute;left:1rem;top:-3rem;z-index:50;background:var(--ember);color:#1a1006;padding:.5rem .9rem;border-radius:6px;font-weight:600;text-decoration:none}
+.skip:focus{top:1rem}
 
-/* Banner */
-.banner{position:relative;min-height:22rem;display:flex;align-items:flex-end;color:#fff;overflow:hidden;
-  padding-top:env(safe-area-inset-top,0px);background:#0a1226}
-.banner .bg div{position:absolute;inset:0;background-size:cover;opacity:0;transition:opacity .7s ease}
-.banner .bg div.on{opacity:1}
-.banner .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
-.banner.still .bg div{transition:none}
-@media (prefers-reduced-motion:reduce){.banner .bg div{transition:none}}
-.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,10,22,.85),rgba(6,10,22,.15) 60%,rgba(6,10,22,0))}
-.banner .wrap{position:relative;z-index:1;width:100%;padding-bottom:1.75rem;padding-top:5rem}
-.banner h1{font:600 clamp(3rem,10vw,5.5rem)/1 var(--serif);letter-spacing:-.02em;margin:0;text-shadow:0 2px 18px rgba(0,0,0,.5)}
-.banner p{margin:.35rem 0 0;font:500 clamp(1.05rem,3vw,1.4rem) var(--sans);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-/* Status row in the banner: live status + 24-hour uptime */
-.statusrow{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.9rem}
-.statusrow p{margin:0!important}
-.banner p.uptime{display:inline-flex;align-items:center;gap:.6rem;padding:.38rem .9rem;border-radius:999px;
-  background:rgba(6,10,22,.6);border:1px solid rgba(255,255,255,.16);font:600 .95rem/1.2 var(--sans);opacity:1;text-shadow:none;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.banner p.uptime[hidden]{display:none}
-.banner p.build #build-id{font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.uptime-label{color:#b8c6e0;font-weight:500}
-.bar{display:inline-grid;grid-template-columns:repeat(48,3px);gap:1px;height:.95rem}
-.bar i{border-radius:1px;background:rgba(143,162,196,.28)}
-.bar i.up{background:#5fd38a}.bar i.part{background:#e0b04f}.bar i.down{background:#e0685a}
-/* Layout: What's new sits in the right margin on wide screens */
-.layout{display:grid;grid-template-columns:1fr min(100%,62rem) 1fr}
-.layout > main{grid-column:2;width:100%}
-.newsbar{grid-column:3;align-self:start;position:sticky;top:4.5rem;margin:3rem 1.5rem 2rem 1.5rem;max-width:19rem;
-  background:rgba(11,18,36,.84);border:1px solid rgba(126,166,242,.28);border-radius:10px;padding:1.1rem 1.2rem;
-  box-shadow:0 10px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.newsbar h2{font-size:1.25rem;margin:0 0 .8rem}
-ul.news{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
-ul.news li{display:grid;gap:.15rem;padding-bottom:.8rem;border-bottom:1px solid var(--line);font-size:.93rem;line-height:1.45}
-ul.news li:last-child{border-bottom:0;padding-bottom:0}
-ul.news time{color:var(--ember);font-weight:600;font-size:.85rem;letter-spacing:.02em}
-.newsbar{max-height:calc(100vh - 6rem);overflow-y:auto}
-.newsbar[hidden]{display:none!important}
-.playing{display:flex;align-items:center;gap:.55rem;margin:0 0 1rem;font-size:.93rem;color:var(--ink)}
-.playing[hidden]{display:none}
-.playing b{color:#ffd9a0}
-.flame{width:.55rem;height:.55rem;border-radius:50%;background:#e08a3c;box-shadow:0 0 8px 2px rgba(255,150,60,.6);flex:none}
-ul.news a{color:var(--ink);text-decoration-color:rgba(126,166,242,.5);text-underline-offset:.15em}
-ul.news a:hover{color:var(--lichen)}
-ul.news a[target]::after{content:" \2197";color:var(--lichen);font-size:.85em}
-/* Not enough margin: show What's new under the Home page instead */
-@media (max-width:95.99rem){
-  .newsbar{grid-column:2;position:static;margin:0 1.25rem 3rem;max-width:40rem}
-  body:not([data-view="home"]) .newsbar{display:none}
+/* ============ Banner / hero ============ */
+/* A rounded card with a small margin, so the page frames it. On Home it fills the screen. */
+.banner{position:relative;display:flex;align-items:flex-end;color:#fff;overflow:hidden;isolation:isolate;
+  margin:.5rem;border-radius:1.25rem;min-height:clamp(20rem,40vh,26rem);background:#060a14}
+@media (min-width:48rem){.banner{border-radius:2rem}}
+.banner{height:calc(100svh - 1rem);min-height:34rem}
+@media (max-width:40rem){.banner{min-height:40rem}}
+.banner::after{content:"";position:absolute;inset:auto 0 0;height:55%;z-index:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(7,11,22,.9) 0%,rgba(7,11,22,.55) 40%,rgba(7,11,22,0))}
+.banner::before{z-index:6;background:linear-gradient(to bottom,rgba(4,7,14,.45),rgba(4,7,14,0) 18%)}
+.banner::after{z-index:6;height:60%;
+  background:radial-gradient(70% 90% at 100% 100%,rgba(4,7,14,.82),rgba(4,7,14,0) 70%),linear-gradient(to top,rgba(4,7,14,.55),rgba(4,7,14,0) 55%)}
+.banner .wrap{position:relative;z-index:1;width:100%;padding-top:5.5rem;padding-bottom:clamp(1.75rem,5vh,3.25rem)}
+.kicker{display:flex;align-items:center;gap:.75rem;margin:0 0 .4rem!important;font:500 1rem/1.3 var(--sans)!important;
+  color:var(--ember-hi);letter-spacing:.02em;opacity:1!important;text-shadow:none!important}
+.kicker::before{content:"";width:2.25rem;height:1px;background:linear-gradient(90deg,var(--ember),rgba(240,145,58,0))}
+.banner h1{margin:0;font:600 clamp(3.4rem,9vw,6.5rem)/.82 var(--serif);letter-spacing:-.035em;color:#ece7d6;
+  text-shadow:0 6px 30px rgba(0,0,0,.45);padding-bottom:.06em}
+.banner h1 .ch{display:inline-block}
+.banner p.tag{margin:0;max-width:30rem;font:400 clamp(1.02rem,1.5vw,1.2rem)/1.5 var(--sans);color:#dfe4ee;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.4rem;margin-top:1.25rem}
+
+/* ---- Home: the open, full-screen layout (after the Prisma hero on 21st.dev) ---- */
+/* Back to front: valley, fog, the name, fog, the lit ruins, a wisp, embers, then the text */
+.vale{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.vale-back{z-index:1}
+.vale-front{z-index:4}
+.plx{position:absolute;inset:0;will-change:transform}
+.vale img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);transform:scale(1.06)}
+.banner{--focus:50% 50%}
+@media (max-width:48rem){.banner{--focus:88% 50%}}
+.fog{position:absolute;left:0;width:calc(100% + var(--tile));--tile:2048px;background-repeat:repeat-x;background-size:var(--tile) 100%;
+  animation:fogdrift var(--dur,90s) linear infinite;will-change:transform}
+@media (max-width:48rem){.fog{--tile:1100px}}
+.fog-a{top:22%;height:56%;background-image:url(img/fog-far.webp);opacity:.6;--dur:140s}
+.fog-b{top:38%;height:48%;background-image:url(img/fog-near.webp);opacity:.5;--dur:95s;animation-direction:reverse}
+.fog-c{top:56%;height:42%;background-image:url(img/fog-far.webp);opacity:.32;--dur:70s}
+.fog-d{top:72%;height:34%;background-image:url(img/fog-near.webp);opacity:.18;--dur:55s;animation-direction:reverse}
+@keyframes fogdrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1 * var(--tile)),0,0)}}
+.banner .wrap{position:static;z-index:auto;display:grid;max-width:none;
+  padding-left:clamp(1rem,3vw,2.75rem);padding-right:clamp(1rem,3vw,2.75rem);
+  grid-template-columns:minmax(0,1fr) minmax(17rem,25rem);grid-template-areas:"title side";align-items:end;column-gap:2rem}
+.banner .kicker{display:none}
+.banner h1{grid-area:title;position:relative;z-index:6;align-self:end;
+  font-size:clamp(5.5rem,19.5vw,22rem);line-height:.78;letter-spacing:-.055em;margin:0 0 -.04em -.04em;padding:0;
+  color:#ece7d6;text-shadow:none}
+.hero-side{grid-area:side;position:relative;z-index:10;padding-bottom:.2rem}
+.hero-side .kicker-side{display:none}
+.hero-side .kicker-side{display:block;font:600 1.15rem/1.3 var(--sans)!important;margin:0 0 .3rem!important}
+.hero-side .kicker-side::before{display:none}
+/* On narrow screens the name sits in front of the ruins and the text goes under it */
+@media (max-width:64rem){
+  .banner .wrap{grid-template-columns:1fr;grid-template-areas:"title" "side";row-gap:1.1rem}
+  .banner h1{font-size:clamp(5rem,27vw,13rem)}
 }
-/* Live server status badge */
-.banner p.status{display:inline-flex;align-items:center;gap:.55rem;margin-top:.9rem;padding:.38rem .9rem .38rem .75rem;
-  border-radius:999px;background:rgba(6,10,22,.6);border:1px solid rgba(255,255,255,.16);
-  font:600 .95rem/1.2 var(--sans);opacity:1;text-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.status .dot{width:.6rem;height:.6rem;border-radius:50%;background:#8fa2c4;flex:none}
-.status[data-state="online"] .dot{background:#5fd38a;box-shadow:0 0 0 0 rgba(95,211,138,.6);animation:pulse 2.4s infinite}
-.status[data-state="online"]{border-color:rgba(95,211,138,.45)}
-.status[data-state="offline"] .dot{background:#e0685a}
-.status[data-state="offline"]{border-color:rgba(224,104,90,.45)}
+/* Status pills ride along the top of the home card */
+/* Call to action: a moonlit pill with an ember button at its end */
+.pill{display:inline-flex;align-items:center;gap:.7rem;padding:.3rem .3rem .3rem 1.3rem;border-radius:999px;text-decoration:none;
+  background:#ece7d6;color:#0b1020;font:600 1rem/1 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.35);transition:gap .3s var(--ease),background .3s}
+.pill i{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:#0b1020;transition:transform .3s var(--ease)}
+.pill i svg{width:1.05rem;height:1.05rem;stroke:var(--ember-hi)}
+.pill:hover{gap:1rem;background:#fff6e4;color:#0b1020}
+.pill:hover i{transform:scale(1.1)}
+.textlink{color:#ece7d6;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(236,231,214,.35);padding-bottom:.15rem}
+.textlink:hover{color:#fff;border-color:var(--ember-hi)}
+
+/* One page-load moment: the name rises, letter by letter, out of the mist */
+@media (prefers-reduced-motion:no-preference){
+  .banner h1 .ch{animation:pull 1s cubic-bezier(.16,1,.3,1) both}
+  .banner .kicker,.banner p.tag,.hero-cta,.statusrow{animation:rise 1.1s var(--ease) both}
+  .banner p.tag{animation-delay:.45s}.hero-cta{animation-delay:.6s}.statusrow{animation-delay:.75s}
+  .vale-front .plx:nth-child(2){animation:fgin 1.6s cubic-bezier(.16,1,.3,1) both}
+}
+@keyframes pull{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fgin{from{opacity:0;transform:translateY(2%)}to{opacity:1}}
+
+/* Status row: live status + 24-hour uptime + build */
+.statusrow{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;margin-top:1.15rem}
+.statusrow p{margin:0!important}
+.banner p.status,.banner .uptime{display:inline-flex;align-items:center;gap:.6rem;padding:.42rem .95rem;border-radius:999px;
+  background:rgba(8,13,26,.55);border:1px solid rgba(255,255,255,.13);font:600 .9rem/1.2 var(--sans);color:#eef2f9;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.banner .uptime[hidden]{display:none}
+.banner .uptime{position:relative;margin:0}
+.banner p.build #build-id{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.uptime-label{color:#a9b6cf;font-weight:500}
+/* Uptime timeline (ported from openstatus' Status Bar on 21st.dev): hover, tap or arrow through each 30-minute block */
+.bar{display:inline-grid;grid-template-columns:repeat(48,4px);gap:2px;height:1.05rem;padding:.2rem .25rem;margin:-.2rem .1rem -.2rem -.25rem;
+  border-radius:5px;cursor:pointer;touch-action:pan-y;outline:none}
+.bar:focus-visible{box-shadow:0 0 0 2px var(--ember-hi)}
+@media (max-width:30rem){.bar{grid-template-columns:repeat(48,3px);gap:1px}}
+.bar i{border-radius:1.5px;background:rgba(147,161,189,.28);transition:transform .15s var(--ease),filter .15s,opacity .15s}
+.bar.active i{opacity:.55}
+.bar.active i.on{opacity:1;transform:scaleY(1.35);filter:brightness(1.25)}
+.upcard{position:absolute;left:0;bottom:calc(100% + .6rem);z-index:5;min-width:13.5rem;display:grid;gap:.3rem;
+  padding:.7rem .85rem .65rem;border-radius:10px;background:rgba(9,14,28,.94);border:1px solid var(--line-2);
+  box-shadow:0 14px 40px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font:500 .88rem/1.35 var(--sans);color:var(--ink);pointer-events:none;transform:translateX(var(--x,0))}
+.upcard[hidden]{display:none}
+.upcard b{font:600 .95rem/1.2 var(--sans);font-variant-numeric:tabular-nums;color:#fff}
+.upcard-row{display:flex;align-items:center;gap:.5rem;color:var(--muted)}
+.upcard-row i{width:.6rem;height:.6rem;border-radius:3px;flex:none;background:var(--faint)}
+.upcard small{color:var(--faint);font-size:.76rem;border-top:1px solid var(--line);padding-top:.35rem;margin-top:.1rem}
+.upcard.pinned small{color:var(--ember-hi)}
+@media (hover:none){.upcard small{display:none}}
+/* Embers rising through the banner (ported from the Particles background on 21st.dev) */
+.embers{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.bar i.up{background:var(--ok)}.bar i.part{background:var(--warn)}.bar i.down{background:var(--bad)}
+.status .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--muted);flex:none}
+.status[data-state="online"] .dot{background:var(--ok);animation:pulse 2.4s infinite}
+.status[data-state="online"]{border-color:rgba(95,211,138,.42)}
+.status[data-state="offline"] .dot{background:var(--bad)}
+.status[data-state="offline"]{border-color:rgba(232,107,93,.45)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,211,138,.6)}70%{box-shadow:0 0 0 .5rem rgba(95,211,138,0)}100%{box-shadow:0 0 0 0 rgba(95,211,138,0)}}
-@media (prefers-reduced-motion:reduce){.status .dot{animation:none!important}}
 
-/* Nav */
-nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav ul{list-style:none;margin:0 auto;padding:0 1.25rem;max-width:62rem;display:flex;gap:.25rem;overflow-x:auto}
-nav a{display:block;padding:.95rem 1rem;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
-nav a{transition:color .25s,background .25s,border-color .25s,box-shadow .25s,text-shadow .25s}
-nav a:hover{color:var(--ink);border-bottom-color:rgba(224,138,60,.45);
-  background:linear-gradient(to top,rgba(255,150,60,.10),rgba(255,150,60,0) 80%)}
-/* Selected page glows like a lit rune switch */
-nav a[aria-current="page"]{color:#fff1d8;border-bottom-color:#f0a85c;
-  background:radial-gradient(120% 90% at 50% 100%,rgba(255,160,70,.48),rgba(255,140,50,.14) 55%,rgba(255,140,50,0) 80%);
-  box-shadow:0 8px 16px -8px rgba(255,150,60,.85);
-  text-shadow:0 0 10px rgba(255,180,100,.55)}
-@media (prefers-reduced-motion:reduce){nav a{transition:none}}
+/* ============ Nav: a dark tab hanging from the top, the same colour as the page ============ */
+nav{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:.25rem;
+  max-width:calc(100% - 1rem);padding:.2rem .45rem .2rem .55rem;background:var(--night);border-radius:0 0 1.1rem 1.1rem;
+  transition:box-shadow .3s,background .3s}
+/* concave corners where the tab meets the top of the card */
+nav::before,nav::after{content:"";position:absolute;top:.5rem;width:1rem;height:1rem;pointer-events:none;transition:opacity .3s}
+nav::before{left:-1rem;background:radial-gradient(circle at 0 100%,transparent 1rem,var(--night) calc(1rem + .5px))}
+nav::after{right:-1rem;background:radial-gradient(circle at 100% 100%,transparent 1rem,var(--night) calc(1rem + .5px))}
+nav.stuck{background:rgba(7,11,22,.92);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px var(--line);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+nav.stuck::before,nav.stuck::after{opacity:0}
+.brand{display:flex;align-items:center;flex:none;text-decoration:none;padding:.2rem .35rem .2rem 0}
+.brand img{width:2rem;height:2rem;filter:drop-shadow(0 0 10px rgba(255,150,60,.3))}
+nav ul{list-style:none;margin:0;padding:0;display:flex;gap:.1rem;overflow-x:auto;scrollbar-width:none}
+@media (max-width:40rem){nav ul{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+nav ul::-webkit-scrollbar{display:none}
+nav a.tab{position:relative;display:block;padding:.85rem .85rem;text-decoration:none;color:rgba(236,231,214,.72);font:500 .92rem/1 var(--sans);
+  letter-spacing:.01em;white-space:nowrap;transition:color .25s}
+nav a.tab::after{content:"";position:absolute;left:.85rem;right:.85rem;bottom:.35rem;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(240,145,58,0),var(--ember),rgba(240,145,58,0));transform:scaleX(0);transition:transform .35s var(--ease)}
+nav a.tab:hover{color:#ece7d6}
+nav a.tab:hover::after{transform:scaleX(.6);opacity:.6}
+nav a.tab[aria-current="page"]{color:#fff3e0;text-shadow:0 0 14px rgba(255,170,90,.55)}
+nav a.tab[aria-current="page"]::after{transform:scaleX(1);opacity:1;box-shadow:0 0 12px 1px var(--ember-glow)}
+@media (min-width:64rem){nav{gap:.75rem;padding:.25rem 1rem .25rem .8rem}nav ul{gap:.6rem}}
+@media (max-width:40rem){nav a.tab{padding:.8rem .55rem;font-size:.85rem}.brand img{width:1.7rem;height:1.7rem}}
 
-/* Views */
-.view{display:none;margin:2.5rem 0 3rem;padding:2.25rem 2.25rem 2.5rem;
-  background:rgba(11,18,36,.84);border:1px solid rgba(126,166,242,.28);border-radius:10px;
-  box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-@media (max-width:40rem){.view{padding:1.5rem 1.25rem 1.75rem;margin:1.5rem 0 2rem}}
-.view.on{display:block}
-h2{font:600 1.9rem/1.2 var(--serif);margin:0 0 .5rem;letter-spacing:-.01em}
-h3{font:600 1.25rem/1.3 var(--serif);margin:0 0 .4rem}
-.sub{color:var(--muted);margin:0 0 1.75rem;max-width:36rem}
-.sec{margin-top:3rem}
 
-.join{display:grid;gap:.75rem;max-width:36rem}
-.field{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.7rem 1rem;display:flex;flex-direction:column}
-.field small{color:var(--muted);font-size:.85rem}
-.field code{font:600 1.2rem/1.35 ui-monospace,"Cascadia Mono",Consolas,monospace;word-break:break-all;user-select:all}
-/* Rune switch buttons: a stone plate with a rune that lights up, like the vault switches in Enshrouded */
-.btn,button{position:relative;display:inline-flex;align-items:center;gap:.7rem;font:600 1rem var(--sans);cursor:pointer;
-  border-radius:7px;padding:.75rem 1.3rem .75rem .9rem;text-decoration:none;color:#f1dcb8;letter-spacing:.01em;
-  background:linear-gradient(180deg,#45423d 0%,#34322e 55%,#2a2825 100%);
-  border:1px solid #5d574d;
-  box-shadow:inset 0 1px 0 rgba(255,240,215,.12),inset 0 -3px 0 rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.45);
-  transition:box-shadow .25s,border-color .25s,color .25s}
-.btn::before,button::before{content:"";flex:none;width:1.7rem;height:1.7rem;border-radius:5px;
+/* ============ Layout and panels ============ */
+/* Pages open as panels in the open sky and valley, left of the description */
+.panes{position:absolute;z-index:9;top:clamp(4.25rem,7vh,5.5rem);bottom:var(--pb,14rem);
+  left:clamp(1rem,3vw,2.75rem);right:clamp(1rem,3vw,2.75rem);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pane{pointer-events:auto;position:relative;width:100%;max-width:45rem;max-height:100%;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(1.4rem,2.6vw,2.25rem);border-radius:1.4rem;background:rgba(6,10,20,.74);border:1px solid rgba(236,231,214,.13);
+  box-shadow:0 40px 90px -25px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);scrollbar-width:thin;scrollbar-color:rgba(236,231,214,.2) transparent}
+.pane[hidden]{display:none}
+.pane::before{content:"";position:absolute;left:10%;right:10%;top:-1px;height:1px;background:linear-gradient(90deg,rgba(240,145,58,0),rgba(255,180,110,.7),rgba(240,145,58,0))}
+@media (prefers-reduced-motion:no-preference){.pane:not([hidden]){animation:panein .55s cubic-bezier(.16,1,.3,1) both}}
+@keyframes panein{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.pane-x{position:absolute;top:.9rem;right:.9rem;z-index:2;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:rgba(236,231,214,.08);border:1px solid rgba(236,231,214,.16);color:#ece7d6;padding:0}
+.pane-x::before{display:none}
+.pane-x:hover,.pane-x:focus-visible{background:rgba(236,231,214,.16);border-color:rgba(236,231,214,.35);box-shadow:none;color:#fff}
+.pane-x svg{width:1rem;height:1rem}
+.pane h2{font-size:clamp(1.9rem,3vw,2.5rem);padding-right:2.5rem;outline:none}
+.pane .sub{margin-bottom:1.4rem}
+.pane h3{font-size:1.3rem;margin:1.6rem 0 .8rem}
+/* The name steps back while a page is open */
+.banner h1{transition:opacity .5s var(--ease)}
+body:not([data-view="home"]) .banner h1{opacity:.16}
+/* Map takes the whole card */
+.pane-wide{max-width:64rem;height:100%;display:flex;flex-direction:column}
+@media (max-width:64rem){
+  .panes{top:4.25rem;left:.6rem;right:.6rem}
+  .pane{border-radius:1.2rem}
+}
+/* Actions inside panels: the same moonlit pill as Join the server */
+.act{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.75rem 1.3rem;border-radius:999px;border:0;cursor:pointer;
+  background:#ece7d6;color:#0b1020;font:600 .98rem/1 var(--sans);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:background .25s,transform .15s}
+.act::before{display:none}
+.act:hover,.act:focus-visible{background:#fff6e4;color:#0b1020;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.act.lit{background:var(--ember-hi);color:#24140a}
+.act.ghost{background:rgba(236,231,214,.08);color:#ece7d6;box-shadow:inset 0 0 0 1px rgba(236,231,214,.22)}
+.act.ghost:hover{background:rgba(236,231,214,.16);color:#fff}
+.pane .ev-stage-wrap{flex:1;min-height:0;margin-top:1rem;grid-template-rows:minmax(0,1fr)}
+.pane .ev-stage{aspect-ratio:auto;height:100%;min-height:16rem}
+.pane .evcard{overflow:auto}
+.pane .mapframe{flex:1;height:auto;min-height:14rem;margin-top:1rem}
+.maphead{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;padding-right:3rem}
+.maphead h2{margin:0;padding:0}
+.seg{display:inline-flex;padding:.25rem;border-radius:999px;background:rgba(236,231,214,.07);border:1px solid rgba(236,231,214,.14)}
+.seg button{padding:.5rem 1rem;border-radius:999px;border:0;background:transparent;color:var(--muted);font:600 .9rem/1 var(--sans);box-shadow:none;cursor:pointer}
+.seg button::before{display:none}
+.seg button:hover{color:#ece7d6;box-shadow:none;border:0}
+.seg button[aria-pressed="true"]{background:#ece7d6;color:#0b1020}
+.maphead .textlink{margin-left:auto;font-size:.95rem}
+.pane-wide[data-mode="live"] .ev-stage-wrap,.pane-wide[data-mode="sketch"] .mapframe,.pane-wide[data-mode="sketch"] .mapnote{display:none}
+.mapnote{margin:.8rem 0 0;color:var(--muted);font-size:.9rem}
+.dl .card code{font-size:1.6rem}
+.shots{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:.6rem;margin-top:1.1rem}
+.shots button{padding:0;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:none;box-shadow:none;cursor:zoom-in;display:block}
+.shots button::before{display:none}
+.shots img{display:block;width:100%;height:6.5rem;object-fit:cover}
+.shots button.big{grid-column:1 / -1;cursor:zoom-out}
+.shots button.big img{height:auto;object-fit:contain}
+.shots-cap{margin:.6rem 0 0;color:var(--muted);font-size:.88rem}
+.pane .steps li{padding-bottom:.85rem;grid-template-columns:2.1rem 1fr;gap:.8rem}
+.pane ol.steps li::before{width:2.1rem;height:2.1rem;font-size:1.1rem}
+.pane ol.steps li:not(:last-child)::after{left:1.05rem;top:2.25rem}
+.pane ol.steps strong{margin:.15rem 0 0;font-size:1rem}
+.pane ol.steps span{font-size:.95rem}
+.pane .modlist{grid-template-columns:repeat(auto-fill,minmax(18rem,1fr));gap:.6rem}
+.pane .mod{padding:.75rem .9rem;grid-template-columns:2.1rem 1fr;gap:.1rem .8rem}
+.pane .mod .glyph{width:2.1rem;height:2.1rem;font-size:1.05rem}
+.pane .mod b{font-size:1.15rem}
+.pane .mod span{font-size:.88rem;line-height:1.45}
+.about-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:1.5rem 2.25rem}
+@media (max-width:40rem){.about-cols{grid-template-columns:1fr}.shots{grid-template-columns:1fr 1fr}}
+.pane ul.rules{grid-template-columns:1fr;gap:.45rem;font-size:.97rem}
+.pane .about-cols h3{margin:0 0 .6rem}
+#p-about{padding-top:1.5rem;padding-bottom:1.5rem}
+#p-about .sub{margin-bottom:1rem}
+#p-about ul.rules{gap:.35rem}
+#p-about ul.rules li{padding-top:0;padding-bottom:0}
+.pane .disclaimer{margin-top:1.1rem;padding-top:.8rem}
+.pane .playing{margin-bottom:.9rem}
+.disclaimer{margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--faint);font-size:.85rem}
+.pane-l{max-width:56rem}
+.dl-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.25rem 1.75rem;align-items:start}
+@media (max-width:48rem){.dl-cols{grid-template-columns:1fr}}
+.dl-cols .dl{grid-template-columns:1fr;gap:.8rem}
+.dl-cols .card{padding:1.1rem 1.2rem;gap:.55rem}
+.dl-cols .card h3{margin:0;font-size:1.25rem}
+.dl-cols .card p{font-size:.93rem}
+.dl-cols .card .act{margin-top:.2rem}
+.code-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.code-row code{font:600 1.5rem/1.2 var(--mono);letter-spacing:.1em;color:#fff;user-select:all}
+.code-row .act{align-self:center;margin:0}
+ol.steps.tight li{padding-bottom:.55rem;grid-template-columns:1.8rem 1fr;gap:.7rem;align-items:center}
+ol.steps.tight li::before{width:1.8rem;height:1.8rem;font-size:1rem}
+ol.steps.tight li:not(:last-child)::after{left:.9rem;top:1.95rem;bottom:-.1rem}
+ol.steps.tight strong{display:inline;margin:0;font-size:.97rem}
+ol.steps.tight span{font-size:.93rem}
+.pane-l .shots img{height:5.2rem}
+.dl.two{grid-template-columns:1fr 1fr;gap:.9rem}
+@media (max-width:40rem){.dl.two{grid-template-columns:1fr}}
+.dl.two .card{padding:1.15rem 1.25rem;gap:.55rem}
+.dl.two .card h3{margin:0;font-size:1.3rem}
+.dl.two .card p{font-size:.95rem}
+.dl.two .card .act{align-self:flex-start;margin-top:auto}
+.steps-toggle{margin-top:1rem}
+.steps-toggle svg{width:1rem;height:1rem;transition:transform .3s var(--ease)}
+.steps-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#dl-steps{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+#dl-steps[hidden]{display:none}
+.pane .modlist.names{grid-template-columns:repeat(auto-fill,minmax(14.5rem,1fr))}
+.pane .modlist.names .mod{align-items:center;grid-template-rows:auto}
+.pane .modlist.names .mod .glyph{grid-row:auto}
+.pane .join{grid-template-columns:1fr;padding:1rem}
+.pane .join .join-actions{grid-column:1 / -1}
+@media (max-width:40rem){.pane .join{grid-template-columns:1fr}}
+.pane .sub{font-size:1rem}
+.pane-foot{margin:1.4rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+h2{font:600 clamp(2.1rem,4.2vw,2.9rem)/1.05 var(--serif);margin:0 0 .6rem;letter-spacing:-.015em;color:#f4f6fb}
+h3{font:600 1.55rem/1.15 var(--serif);margin:0 0 .45rem;letter-spacing:-.005em;color:#f4f6fb}
+.sub{color:var(--muted);margin:0 0 2rem;max-width:38rem;font-size:1.08rem}
+.sec{margin-top:3.5rem;padding-top:3rem;border-top:1px solid var(--line)}
+.note{color:var(--muted);font-size:.95rem;margin:.5rem 0 0}
+
+/* ============ Home: join console + steps ============ */
+.home-grid{display:grid;gap:clamp(2rem,5vw,4rem);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+@media (max-width:56rem){.home-grid{grid-template-columns:1fr}}
+.join{display:grid;gap:.7rem;padding:1.4rem;border-radius:var(--r-md);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(240,145,58,.10),rgba(240,145,58,0) 55%),rgba(6,10,20,.55);
+  border:1px solid var(--line-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.field{background:rgba(17,26,48,.8);border:1px solid var(--line);border-radius:var(--r-sm);padding:.85rem 1.05rem;display:flex;flex-direction:column;gap:.15rem}
+.field small{color:var(--muted);font-size:.82rem;font-weight:500;letter-spacing:.01em}
+.field code{font:600 clamp(1.15rem,2.6vw,1.45rem)/1.3 var(--mono);color:#fff;word-break:break-all;user-select:all;letter-spacing:.01em}
+.join-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:.35rem}
+.join .note{margin:0}
+
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s;position:relative}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:1.1rem;align-items:start;position:relative;padding-bottom:1.5rem}
+ol.steps li:last-child{padding-bottom:0}
+/* The line that links each step to the next */
+ol.steps li:not(:last-child)::after{content:"";position:absolute;left:1.3rem;top:2.75rem;bottom:.2rem;width:1px;
+  background:linear-gradient(var(--line-2),rgba(147,161,189,.06))}
+ol.steps li::before{content:counter(s);font:600 1.3rem/1 var(--serif);color:var(--ember-hi);
+  border:1px solid rgba(240,145,58,.55);background:radial-gradient(circle,rgba(240,145,58,.18),rgba(240,145,58,.03));
+  border-radius:50%;width:2.6rem;height:2.6rem;display:grid;place-items:center;box-shadow:0 0 18px -4px var(--ember-glow)}
+ol.steps strong{display:block;font-size:1.05rem;margin:.3rem 0 .1rem}
+ol.steps span{color:var(--muted)}
+.wide-steps{max-width:46rem}
+
+/* ============ Buttons: a stone plate whose rune lights up ============ */
+.btn,button{position:relative;display:inline-flex;align-items:center;gap:.7rem;font:600 .98rem/1 var(--sans);cursor:pointer;
+  border-radius:9px;padding:.7rem 1.25rem .7rem .7rem;text-decoration:none;color:#f1dcb8;letter-spacing:.01em;
+  background:linear-gradient(180deg,#3f3c37 0%,#302e2a 55%,#262420 100%);border:1px solid #5a5449;
+  box-shadow:inset 0 1px 0 rgba(255,240,215,.12),inset 0 -3px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45);
+  transition:box-shadow .25s,border-color .25s,color .25s,transform .15s}
+.btn::before,button::before{content:"";flex:none;width:1.7rem;height:1.7rem;border-radius:6px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23c9a47a' stroke-width='2' stroke-opacity='.45'%3E%3Cpath d='M7 11.5A4.5 4.5 0 0 1 11.5 7h9A4.5 4.5 0 0 1 25 11.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 7 20.5z'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23c9a47a' fill-opacity='.45'/%3E%3Ccircle cx='7.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='7.5' cy='24.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='24.5' r='3.2'/%3E%3C/svg%3E") center/80% no-repeat,radial-gradient(circle,#2b241c 0%,#1d1915 100%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 1px 2px rgba(0,0,0,.6);transition:background .25s,filter .25s}
 .btn:hover,button:hover,.btn:focus-visible,button:focus-visible,.btn.lit,button.lit{color:#fff1d8;border-color:#a8743d;
-  box-shadow:inset 0 1px 0 rgba(255,240,215,.16),inset 0 -3px 0 rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.45),0 0 18px rgba(255,150,60,.28)}
+  box-shadow:inset 0 1px 0 rgba(255,240,215,.16),inset 0 -3px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.45),0 0 24px rgba(255,150,60,.3)}
 .btn:hover::before,button:hover::before,.btn:focus-visible::before,button:focus-visible::before,.btn.lit::before,button.lit::before{
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffd9a0' stroke-width='2' stroke-opacity='1'%3E%3Cpath d='M7 11.5A4.5 4.5 0 0 1 11.5 7h9A4.5 4.5 0 0 1 25 11.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 7 20.5z'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23ffd9a0' fill-opacity='1'/%3E%3Ccircle cx='7.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='7.5' cy='24.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='24.5' r='3.2'/%3E%3C/svg%3E") center/80% no-repeat,radial-gradient(circle,#6b3c14 0%,#2a1d12 70%);
   filter:drop-shadow(0 0 4px rgba(255,170,80,.9))}
 button.lit::before{filter:drop-shadow(0 0 7px rgba(255,190,110,1))}
 .btn:active,button:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 14px rgba(255,150,60,.25)}
-@media (prefers-reduced-motion:reduce){.btn,button,.btn::before,button::before{transition:none}}
+/* Hero call to action: an ember-lit plate */
+.btn.primary{color:#24140a;border-color:#ffb36b;
+  background:linear-gradient(180deg,#ffbf7a 0%,#f39a45 55%,#d97a2a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(120,50,0,.35),0 8px 30px rgba(240,130,40,.35)}
+.btn.primary::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffe4bf' stroke-width='2'%3E%3Cpath d='M7 11.5A4.5 4.5 0 0 1 11.5 7h9A4.5 4.5 0 0 1 25 11.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 7 20.5z'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23ffe4bf'/%3E%3Ccircle cx='7.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='7.5' cy='24.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='24.5' r='3.2'/%3E%3C/svg%3E") center/80% no-repeat,radial-gradient(circle,#7a3e10 0%,#3d1d08 80%)}
+.btn.primary:hover,.btn.primary:focus-visible{color:#1a0d04;border-color:#ffd3a0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(120,50,0,.35),0 10px 40px rgba(255,150,60,.55)}
+.btn.ghost{background:rgba(8,13,26,.45);border-color:rgba(255,255,255,.22);color:#eef2f9;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 .btn[aria-disabled="true"]{color:var(--muted);cursor:not-allowed;border-color:var(--line);box-shadow:none}
-.btn[aria-disabled="true"]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23c9a47a' stroke-width='2' stroke-opacity='.45'%3E%3Cpath d='M7 11.5A4.5 4.5 0 0 1 11.5 7h9A4.5 4.5 0 0 1 25 11.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 7 20.5z'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23c9a47a' fill-opacity='.45'/%3E%3Ccircle cx='7.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='7.5' r='3.2'/%3E%3Ccircle cx='7.5' cy='24.5' r='3.2'/%3E%3Ccircle cx='24.5' cy='24.5' r='3.2'/%3E%3C/svg%3E") center/80% no-repeat,#1d1915;filter:none}
-.note{color:var(--muted);font-size:.95rem;margin:.5rem 0 0}
+.btn[aria-disabled="true"]::before{filter:none;opacity:.6}
 
-ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:1.1rem;counter-reset:s}
-ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;align-items:start}
-ol.steps li::before{content:counter(s);font:600 1.3rem/1 var(--serif);color:var(--lichen);border:1.5px solid var(--lichen);
-  border-radius:50%;width:2.5rem;height:2.5rem;display:grid;place-items:center}
-ol.steps strong{display:block}
-ol.steps span{color:var(--muted)}
-
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.98rem}
-th,td{padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--line)}
-tr:last-child th,tr:last-child td{border-bottom:0}
-td.y{color:var(--lichen);font-weight:600} td.n{color:var(--muted)}
-
-.dl{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(18rem,26rem))}
-.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--lichen);border-radius:6px;padding:1.4rem;display:flex;flex-direction:column;gap:.75rem}
+/* ============ Downloads ============ */
+.dl{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr))}
+.card{position:relative;background:linear-gradient(180deg,rgba(22,33,59,.85),rgba(14,21,40,.85));border:1px solid var(--line);
+  border-radius:var(--r-md);padding:1.6rem;display:flex;flex-direction:column;gap:.8rem;overflow:hidden}
+.card::after{content:"";position:absolute;right:-30%;top:-60%;width:70%;height:120%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(143,179,245,.10),rgba(143,179,245,0))}
+.card.warm::after{background:radial-gradient(closest-side,rgba(240,145,58,.14),rgba(240,145,58,0))}
 .card p{margin:0;color:var(--muted)}
-.card .btn{align-self:flex-start;margin-top:auto}
+.card .btn,.card button{align-self:flex-start;margin-top:auto}
+.card code{font:600 2rem/1.2 var(--mono);letter-spacing:.1em;user-select:all;color:#fff;padding:.35rem 0}
+.shot{margin:2.25rem 0 0;max-width:46rem}
+.shot img{display:block;width:100%;height:auto;border-radius:var(--r-md);border:1px solid var(--line-2);box-shadow:0 20px 50px -15px rgba(0,0,0,.7)}
+.shot figcaption{color:var(--muted);font-size:.95rem;margin-top:.8rem}
+.shot.pair{max-width:60rem}
+.shot.single{max-width:30rem}
+.pair-imgs{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
 
-ul.rules{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
-ul.rules li{padding-left:1.4rem;position:relative}
-ul.rules li::before{content:"";position:absolute;left:0;top:.7em;width:.55rem;height:.55rem;background:var(--ember);border-radius:50%}
-.modlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}
-.mod{padding:1rem 1.1rem;border-left:3px solid var(--lichen);background:var(--surface)}
-.mod b{display:block;font-family:var(--serif);font-size:1.1rem}
-.mod b a{color:var(--ink);text-decoration-color:var(--lichen);text-underline-offset:.2em}
-.mod b a:hover{color:var(--lichen)}
-.mod b a::after{content:" \2197";font-family:var(--sans);font-size:.85em;color:var(--lichen)}
-.mod span{color:var(--muted);font-size:.95rem}
-.card code{font:600 1.7rem/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.08em;user-select:all;color:var(--ink)}
-.card button{align-self:flex-start;margin-top:auto}
-.shot{margin:1.75rem 0 0;max-width:46rem}
-.shot img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
-.shot figcaption{color:var(--muted);font-size:.95rem;margin-top:.6rem}
-.shot.pair{max-width:58rem}
-.shot.single{max-width:28.5rem}
-.pair-imgs{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
-/* Side art: a faded screenshot on the right of Home and About on wide screens */
-.view{position:relative}
-.view > *{position:relative;z-index:1}
-.view > .art{position:absolute;z-index:0;top:0;bottom:0;right:-1.25rem;width:min(62%,40rem);max-height:42rem;
-  background-size:cover;background-position:50% 50%;pointer-events:none;
-  --beam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.04' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.6' stop-color='%23fff' stop-opacity='.8'/%3E%3Cstop offset='.9' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-50%' y='-50%' width='200%' height='200%'%3E%3CfeGaussianBlur stdDeviation='4'/%3E%3C/filter%3E%3C/defs%3E%3Cpolygon points='64,-4 86,-4 76,104 12,104' fill='url(%23g)' filter='url(%23b)'/%3E%3C/svg%3E");
-  -webkit-mask-image:var(--beam);mask-image:var(--beam);
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.view > .art{display:none} /* replaced by the fixed page backdrop */
-/* Live map: the map page from the server, framed in a panel; the page grows wider while it shows */
-body[data-view="map"] .layout{grid-template-columns:1fr min(100%,92rem) 1fr}
-body[data-view="map"] .layout > main.wrap{max-width:92rem}
-.mapframe{position:relative;margin-top:1.25rem;height:min(78vh,54rem);min-height:24rem;border:1px solid var(--line);
-  border-radius:8px;overflow:hidden;background:var(--bg)}
+/* ============ Mods ============ */
+.modlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1rem}
+.mod{position:relative;display:grid;grid-template-columns:2.75rem 1fr;gap:.25rem 1rem;align-content:start;
+  padding:1.25rem 1.3rem;border-radius:var(--r-md);background:rgba(17,26,48,.7);border:1px solid var(--line);
+  transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.mod:hover{border-color:rgba(240,145,58,.4);background:rgba(22,33,59,.85);transform:translateY(-2px)}
+.mod .glyph{grid-row:span 2;width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;
+  font:600 1.35rem/1 var(--serif);color:var(--ember-hi);border:1px solid rgba(240,145,58,.4);
+  background:radial-gradient(circle at 50% 35%,rgba(240,145,58,.22),rgba(240,145,58,.03))}
+.mod b{display:block;font:600 1.3rem/1.2 var(--serif);letter-spacing:-.005em}
+.mod b a{color:var(--ink);text-decoration:none}
+.mod b a::after{content:"";position:absolute;inset:0;border-radius:inherit} /* whole card is the link */
+.mod b a:hover{color:#fff}
+.mod b a:focus-visible{outline:none}
+.mod:has(a:focus-visible){outline:2px solid var(--ember-hi);outline-offset:3px}
+.mod span{color:var(--muted);font-size:.95rem;line-height:1.55}
+.mod.ours{border-color:rgba(240,145,58,.38);background:linear-gradient(160deg,rgba(240,145,58,.10),rgba(17,26,48,.75) 55%)}
+.mod em{font-style:normal;display:inline-block;margin-left:.5rem;padding:.12rem .5rem;border-radius:999px;vertical-align:.25em;
+  font:600 .72rem/1.4 var(--sans);color:#24140a;background:var(--ember-hi)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ About ============ */
+ul.rules{margin:0;padding:0;list-style:none;display:grid;gap:.8rem 2.5rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
+ul.rules li{padding:.15rem 0 .15rem 1.9rem;position:relative}
+ul.rules li::before{content:"";position:absolute;left:0;top:.5em;width:.75rem;height:.75rem;transform:rotate(45deg);
+  border:1px solid var(--ember);background:rgba(240,145,58,.18);box-shadow:0 0 10px -1px var(--ember-glow)}
+.about h3{margin-top:2.5rem}
+
+/* ============ Live map ============ */
+.mapframe{position:relative;margin-top:1.25rem;height:min(78vh,54rem);min-height:24rem;border:1px solid var(--line-2);
+  border-radius:var(--r-md);overflow:hidden;background:var(--night);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
 .mapframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.mapframe .mapmsg{position:absolute;inset:0;display:grid;place-content:center;gap:.4rem;text-align:center;padding:2rem;color:var(--muted)}
-.mapframe .mapmsg b{font:600 1.25rem var(--serif);color:var(--ink)}
+.mapframe .mapmsg{position:absolute;inset:0;display:grid;place-content:center;gap:.4rem;text-align:center;padding:2rem;color:var(--muted);
+  background:radial-gradient(60% 60% at 50% 50%,rgba(240,145,58,.07),rgba(240,145,58,0))}
+.mapframe .mapmsg b{font:600 1.7rem var(--serif);color:var(--ink)}
 .mapframe .mapmsg[hidden]{display:none}
-.maptools{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-top:1rem}
+.maptools{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-top:1.1rem}
 .maptools .note{margin:0}
-footer{padding:1.5rem 0 2rem;color:var(--muted);font-size:.95rem;border-top:1px solid rgba(126,166,242,.28);background:rgba(8,12,26,.88)}
+
+/* ============ News sidebar ============ */
+ul.news{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+ul.news li{display:grid;gap:.2rem;padding-bottom:.9rem;border-bottom:1px solid var(--line);font-size:.95rem;line-height:1.45}
+ul.news li:last-child{border-bottom:0;padding-bottom:0}
+ul.news time{color:var(--ember-hi);font-weight:600;font-size:.82rem;letter-spacing:.01em}
+ul.news a{color:var(--ink);text-decoration:none}
+ul.news a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--ember)}
+ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
+.playing{display:flex;align-items:center;gap:.6rem;margin:0 0 1.1rem;padding:.7rem .85rem;border-radius:var(--r-sm);
+  background:rgba(240,145,58,.08);border:1px solid rgba(240,145,58,.2);font-size:.92rem;color:var(--ink)}
+.playing[hidden]{display:none}
+.playing b{color:var(--ember-hi);font-variant-numeric:tabular-nums}
+.flame{width:.55rem;height:.55rem;border-radius:50%;background:var(--ember);box-shadow:0 0 10px 2px rgba(255,150,60,.65);flex:none}
+/* ============ Explore Embervale (adapted from 21st.dev's GoRide hero) ============ */
+@keyframes evping{from{transform:scale(1);opacity:.8}to{transform:scale(2.8);opacity:0}}
+.ev-phrase{color:var(--ember-hi);min-height:1.05em;white-space:nowrap;font-style:italic;font-weight:500}
+.ev-phrase .w{display:inline-block;margin-right:.24em}
+@media (prefers-reduced-motion:no-preference){
+  .ev-phrase .w.in{animation:evin .75s var(--ease) both}
+  .ev-phrase .w.out{animation:evout .4s cubic-bezier(.4,0,1,1) both}
+}
+@keyframes evin{from{opacity:0;transform:translateY(.35em);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes evout{to{opacity:0;transform:translateY(-.3em);filter:blur(10px)}}
+
+.ev-stage-wrap{display:grid;grid-template-columns:minmax(0,1fr) 19.5rem;gap:1.25rem;margin-top:2rem;align-items:stretch}
+@media (max-width:60rem){.ev-stage-wrap{grid-template-columns:1fr}}
+.ev-stage{position:relative;align-self:start;width:100%;min-height:20rem;aspect-ratio:16/10;border-radius:12px;overflow:hidden;cursor:crosshair;
+  border:1px solid var(--line-2);background:#070c19;box-shadow:inset 0 0 80px rgba(0,0,0,.6);-webkit-user-select:none;user-select:none}
+@media (max-width:40rem){.ev-stage{aspect-ratio:1/1;min-height:0}}
+.ev-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ev-stage[data-busy="true"]{cursor:progress}
+/* The spyglass: a brass ring over the canvas; the magnified view is drawn underneath it */
+.ev-lens{position:absolute;left:0;top:0;border-radius:50%;cursor:grab;touch-action:none;outline:none;
+  box-shadow:0 0 0 3px #2a1d10,0 0 0 6px #b98a4c,0 0 0 8px #5a3d1c,0 0 0 9px rgba(255,214,150,.35),0 18px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);
+  background:radial-gradient(120% 120% at 30% 20%,rgba(255,255,255,.13),rgba(255,255,255,0) 40%)}
+.ev-lens:active{cursor:grabbing}
+.ev-lens:focus-visible{box-shadow:0 0 0 3px #2a1d10,0 0 0 6px #ffc98a,0 0 0 8px #5a3d1c,0 0 0 12px rgba(255,201,138,.45),0 18px 40px rgba(0,0,0,.6)}
+.ev-lens::after{content:"";position:absolute;left:calc(85.4% + 5px);top:calc(85.4% + 5px - .45rem);width:2.4rem;height:.9rem;border-radius:.2rem .45rem .45rem .2rem;transform:rotate(45deg);transform-origin:0 50%;
+  background:linear-gradient(180deg,#c99a5a,#7a5426 60%,#4a3115);box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.ev-tag,.ev-flag{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;border-radius:999px;font:600 .82rem/1 var(--sans)}
+.ev-tag{padding:.45rem .7rem;background:rgba(240,145,58,.95);color:#24140a;opacity:0;transition:opacity .2s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.ev-flag{padding:.4rem .75rem .4rem .45rem;display:flex;align-items:center;gap:.45rem;background:rgba(9,14,28,.92);color:#fff;
+  border:1px solid rgba(240,145,58,.55);box-shadow:0 10px 24px rgba(0,0,0,.5);transform:translate(-50%,calc(-100% - 1.1rem))}
+.ev-flag[hidden]{display:none}
+.ev-flag i{width:1.15rem;height:1.15rem;border-radius:50%;background:var(--ember);display:grid;place-items:center;flex:none}
+.ev-flag i::before{content:"";width:.35rem;height:.35rem;border-radius:50%;background:#24140a}
+.ev-flag small{color:var(--ember-hi);font-weight:500}
+.ev-note{position:absolute;left:.9rem;bottom:.7rem;margin:0;font-size:.78rem;color:rgba(147,161,189,.7);pointer-events:none}
+
+.evcard{display:flex;flex-direction:column;gap:.85rem;padding:1.3rem;border-radius:12px;border:1px solid var(--line-2);
+  background:radial-gradient(120% 80% at 100% 0%,rgba(240,145,58,.09),rgba(240,145,58,0) 60%),rgba(6,10,20,.6)}
+.ev-k{margin:0;color:var(--faint);font-size:.82rem}
+.ev-here{margin:-.55rem 0 0;font:600 1.9rem/1.1 var(--serif);color:#fff;overflow:hidden}
+.ev-here span{display:inline-block}
+@media (prefers-reduced-motion:no-preference){.ev-here span.roll{animation:evin .45s var(--ease) both}}
+.ev-near{margin:-.5rem 0 0;color:var(--muted);font-size:.9rem}
+.ev-dest{display:grid;gap:.35rem;padding-top:.85rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--faint)}
+.ev-dest select{appearance:none;-webkit-appearance:none;font:500 1rem var(--sans);color:var(--ink);padding:.65rem 2.2rem .65rem .8rem;border-radius:8px;
+  border:1px solid var(--line-2);cursor:pointer;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc98a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right .6rem center/1.1rem no-repeat,rgba(17,26,48,.9)}
+.ev-dest select:focus-visible{outline:2px solid var(--ember-hi);outline-offset:2px}
+.ev-dest select:disabled{opacity:.6;cursor:not-allowed}
+.ev-cost{margin:0;font-size:.9rem;color:var(--muted)}
+.ev-cost b{color:var(--ember-hi)}
+.ev-cost[hidden]{display:none}
+.evcard button.ev-hold{position:relative;overflow:hidden;justify-content:center;width:100%;margin-top:auto;padding:.95rem 1rem;border-radius:9px;
+  color:#f1dcb8;touch-action:none;-webkit-user-select:none;user-select:none}
+.evcard button.ev-hold::before{display:none}
+.ev-hold .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);
+  background:linear-gradient(90deg,#d97a2a,#f39a45 60%,#ffbf7a);box-shadow:0 0 24px rgba(255,150,60,.6)}
+.ev-hold .lbl{position:relative}
+.ev-hold .lbl-on{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#24140a;clip-path:inset(0 100% 0 0)}
+.evcard button.ev-hold:disabled{cursor:not-allowed;color:var(--muted);border-color:var(--line);box-shadow:none;background:rgba(17,26,48,.7)}
+.evcard button.ev-hold[data-busy="true"]:disabled{cursor:progress}
+.ev-bar{height:4px;border-radius:4px;background:rgba(147,161,189,.15);overflow:hidden}
+.ev-bar[hidden]{display:none}
+.ev-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--ember-hi));border-radius:inherit}
+.ev-status{margin:0;font-size:.9rem;color:var(--muted);min-height:1.4em}
+.ev-status b{color:#fff}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="banner still">
-  <div class="bg" aria-hidden="true">
-    <div data-v="home" style="background-image:url(img/banner-home-poster.jpg);background-position:50% 35%">
-      <video id="homevid" src="img/banner-home.mp4" poster="img/banner-home-poster.jpg" muted loop playsinline preload="metadata"></video>
-    </div>
-    <div data-v="downloads" style="background-image:url(img/ruins.jpg);background-position:50% 40%"></div>
-    <div data-v="map" style="background-image:url(img/ruins.jpg);background-position:50% 55%"></div>
-    <div data-v="mods" style="background-image:url(img/ambush.jpg);background-position:50% 35%"></div>
-    <div data-v="roles" style="background-image:url(img/hollow.jpg);background-position:50% 40%"></div>
-    <div data-v="about" style="background-image:url(img/gate.jpg);background-position:50% 45%"></div>
-  </div>
-  <div class="wrap">
-    <h1 id="srvname">Beria</h1>
-    <p>An Enshrouded dedicated server</p>
-    <div class="statusrow">
-      <p class="status" id="status" data-state="checking" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking server…</span></p>
-      <p class="uptime" id="uptime" hidden title="Server uptime over the last 24 hours, in 30-minute blocks (oldest on the left)">
-        <span class="uptime-label">24 h</span>
-        <span class="bar" id="uptime-bar" role="img" aria-label="Uptime over the last 24 hours"></span>
-        <span id="uptime-pct"></span>
-      </p>
-      <p class="uptime build" id="build" hidden><span class="uptime-label">Build</span><span id="build-id"></span></p>
-    </div>
-  </div>
-</header>
-
-<nav aria-label="Main">
+<nav aria-label="Main" id="nav">
+  <a class="brand" href="#home"><img src="img/crest-128.png" alt="" width="34" height="34"><span class="sr" id="brandname">Beria</span></a>
   <ul>
-    <li><a href="#home">Home</a></li>
-    <li><a href="#map">Map</a></li>
-    <li><a href="#downloads">Downloads</a></li>
-    <li><a href="#mods">Mods</a></li>
-    <li><a href="#roles">Roles</a></li>
-    <li><a href="#about">About</a></li>
+    <li><a class="tab" href="#home">Home</a></li>
+    <li><a class="tab" href="#map">Map</a></li>
+    <li><a class="tab" href="#downloads">Downloads</a></li>
+    <li><a class="tab" href="#mods">Mods</a></li>
+        <li><a class="tab" href="#about">About</a></li>
   </ul>
 </nav>
 
-<div class="layout">
-<main class="wrap">
-
-<section class="view" id="v-home" aria-labelledby="h-home">
-  <div class="art" aria-hidden="true" style="background-image:url(img/hollow.jpg);background-position:45% 50%"></div>
-  <h2 id="h-home">Join Beria</h2>
-  <p class="sub">Install Kiln from the Downloads page, then connect with the details below.</p>
-  <div class="join">
-    <div class="field"><small>Server address</small><code id="addr"></code></div>
-    <div class="field"><small>Guest password</small><code id="pw"></code></div>
-    <div><button id="copy" type="button">Copy address</button></div>
-    <p class="note" id="copymsg" role="status">Friends and admins have their own passwords. Ask the host.</p>
+<div class="banner still" id="banner">
+  <!-- Home: the valley and its fog, behind the name -->
+  <div class="vale vale-back" aria-hidden="true">
+    <div class="plx" data-depth="4"><img src="img/vale-bg-2560.webp" srcset="img/vale-bg-1600.webp 1600w, img/vale-bg-2560.webp 2560w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
+    <div class="plx" data-depth="7"><div class="fog fog-a"></div><div class="fog fog-b"></div></div>
   </div>
-
-  <div class="sec">
-    <h2>How to join</h2>
-    <ol class="steps">
-      <li><div><strong>Install Kiln</strong><span>Get the launcher from the <a href="#downloads">Downloads</a> page.</span></div></li>
-      <li><div><strong>Get the Beria mods</strong><span>In Kiln, click <b>Got a code?</b> under the Play button and enter <b class="ccode"></b>, then click <b>All on</b> to switch the mods on. Full steps are on the <a href="#downloads">Downloads</a> page.</span></div></li>
-      <li><div><strong>Start the game</strong><span>Starting from Kiln is recommended, but starting from Steam works too.</span></div></li>
-      <li><div><strong>Choose Join Game</strong><span>Pick Direct Connect and paste the server address.</span></div></li>
-      <li><div><strong>Enter your password</strong><span>Your password decides your role in the world. See <a href="#roles">Roles</a> for what each one can do.</span></div></li>
-    </ol>
+  <!-- Home: more fog, then the lit ruins and a last wisp, in front of the name -->
+  <div class="vale vale-front" aria-hidden="true">
+    <div class="plx" data-depth="7"><div class="fog fog-c"></div></div>
+    <div class="plx" data-depth="10"><img src="img/vale-fg-2560.webp" srcset="img/vale-fg-1600.webp 1600w, img/vale-fg-2560.webp 2560w" sizes="100vw" alt="" decoding="async"></div>
+    <div class="plx" data-depth="12"><div class="fog fog-d"></div></div>
   </div>
-
-</section>
-
-<section class="view" id="v-map" aria-labelledby="h-map">
-  <h2 id="h-map">Live map</h2>
-  <p class="sub">Who’s online, every flame altar and the regions of Embervale, live from the server. Use <b>Map Filter</b> to show shrines, chests and more.</p>
-  <div class="mapframe">
-    <iframe id="mapframe" title="Beria live map" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>
-    <div class="mapmsg" id="mapmsg"><b>Loading the map…</b><span></span></div>
-  </div>
-  <div class="maptools">
-    <a class="btn" id="mapfull" target="_blank" rel="noopener">Open full screen</a>
-    <p class="note">The map runs on the server PC, so it’s only up while the server is.</p>
-  </div>
-</section>
-
-<section class="view" id="v-downloads" aria-labelledby="h-dl">
-  <h2 id="h-dl">Downloads</h2>
-  <p class="sub">Download Kiln, then enter the Beria code in it to get the server’s mods.</p>
-  <div class="dl">
-    <div class="card">
-      <h3>Kiln for players</h3>
-      <p>The latest Kiln build for the game client. This is not the server version.</p>
-      <a class="btn" id="kilnlink" target="_blank" rel="noopener">Download latest Kiln</a>
-    </div>
-    <div class="card">
-      <h3>Beria mod pack code</h3>
-      <p>Enter this code in Kiln to download the Beria mods from Crucible.</p>
-      <code id="crucible"></code>
-      <button id="copycode" type="button">Copy code</button>
-    </div>
-  </div>
-
-  <div class="sec">
-    <h2>Install</h2>
-    <ol class="steps">
-      <li><div><strong>Download and open Kiln</strong><span>Install it anywhere you like. It doesn’t need to go in the game folder.</span></div></li>
-      <li><div><strong>Click “Got a code?”</strong><span>It’s under the Play button, next to Share to Crucible. The screenshot below shows where.</span></div></li>
-      <li><div><strong>Enter the code <b class="ccode"></b></strong><span>Kiln downloads the Beria mod pack from Crucible.</span></div></li>
-      <li><div><strong>Switch the mods on</strong><span>The mods arrive switched off. In the mod list, click <b>All on</b>. Each mod’s flame lights up orange when it’s on.</span></div></li>
-      <li><div><strong>Press Play and join</strong><span>Starting from Kiln is recommended, but Steam works too. Then connect with the <a href="#home">Home</a> page details.</span></div></li>
-    </ol>
-    <figure class="shot single">
-      <img alt="Kiln’s Play button with the Got a code? link highlighted underneath it, next to Share to Crucible" src="img/kiln-got-a-code.jpg" width="530" height="290">
-      <figcaption>Under the Play button, click the highlighted <b>Got a code?</b> and enter the Beria code.</figcaption>
-    </figure>
-    <figure class="shot pair">
-      <div class="pair-imgs">
-        <img src="img/kiln-mods-off.jpg" alt="Kiln’s mod list with the Beria mods switched off, grey flame icons, and the All on button highlighted" loading="lazy" width="928" height="496">
-        <img src="img/kiln-mods-on.jpg" alt="The same mod list after clicking All on, with every flame icon lit orange" loading="lazy" width="928" height="496">
+  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="kicker">An Enshrouded dedicated server</p>
+    <h1 id="srvname">Beria</h1>
+    <div class="hero-side">
+      <p class="kicker kicker-side">Enshrouded dedicated server</p>
+      <p class="tag">Personal build plot, Town portal, Automated crafting and more to come</p>
+      <div class="hero-cta">
+        <a class="pill" href="#join" id="jump">Join the server<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+        <a class="textlink" href="#downloads">Downloads</a>
       </div>
-      <figcaption><b>Before:</b> the mods are off and their flames are grey. Click the highlighted <b>All on</b>. <b>After:</b> every flame is lit, so the mods are on.</figcaption>
-    </figure>
+      <div class="statusrow">
+        <p class="status" id="status" data-state="checking" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="status-text">Checking server…</span></p>
+        <div class="uptime" id="uptime" hidden>
+          <span class="uptime-label">24 h</span>
+          <span class="bar" id="uptime-bar" tabindex="0" role="group"
+            aria-label="Uptime over the last 24 hours in 30-minute blocks. Use the arrow keys to read each block."
+            aria-describedby="uptime-card"></span>
+          <span id="uptime-pct"></span>
+          <div class="upcard" id="uptime-card" role="status" aria-live="polite" hidden>
+            <b id="upcard-when"></b>
+            <span class="upcard-row"><i id="upcard-dot"></i><span id="upcard-what"></span></span>
+            <small id="upcard-hint">Click to pin. Esc to close.</small>
+          </div>
+        </div>
+        <p class="uptime build" id="build" hidden><span class="uptime-label">Build</span><span id="build-id"></span></p>
+  
+    </div>
   </div>
-</section>
+  </div>
+  <main class="panes" id="main">
 
-<section class="view" id="v-mods" aria-labelledby="h-mods">
-  <h2 id="h-mods">Mods</h2>
-  <p class="sub">The mods running on Beria. Entering the Beria code in Kiln installs them for you (then click <b>All on</b> to switch them on), so these links are just for reading up on what each one does.</p>
-  <div class="modlist" id="mods"></div>
-</section>
+    <section class="pane" id="p-join" aria-labelledby="h-join" hidden>
+      <button class="pane-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="h-join" tabindex="-1">Join Beria</h2>
+      <p class="sub">In Enshrouded, choose <b>Join Game</b>, then <b>Direct Connect</b>, and paste the address.</p>
+      <div class="join">
+        <div class="field"><small>Server address</small><code id="addr"></code></div>
+        <div class="join-actions">
+          <button class="act" id="copy" type="button">Copy address</button>
+          <p class="note" id="copymsg" role="status">No password needed to join</p>
+        </div>
+      </div>
+      <p class="pane-foot">First time on Beria? <a href="#downloads">Install Kiln and the Beria mods</a> before you join.</p>
+    </section>
 
-<section class="view" id="v-roles" aria-labelledby="h-roles">
-  <h2 id="h-roles">Roles</h2>
-  <p class="sub">Your password decides your role in the world. Here’s what each one lets you do. Friends and admins have their own passwords: ask the host.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>Role</th><th>Edit world</th><th>Edit base</th><th>Extend base</th><th>Open inventories</th><th>Kick and ban</th></tr></thead>
-      <tbody>
-        <tr><th>Admin</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-        <tr><th>Friend</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td></tr>
-        <tr><th>Guest</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
-        <tr><th>Visitor</th><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
-      </tbody></table></div>
-</section>
+    <section class="pane pane-wide" id="p-map" aria-labelledby="h-map" data-mode="live" hidden>
+      <button class="pane-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="maphead">
+        <h2 id="h-map" tabindex="-1">Map</h2>
+        <div class="seg" role="group" aria-label="Map view">
+          <button type="button" data-mode="live" aria-pressed="true">Live map</button>
+          <button type="button" data-mode="sketch" aria-pressed="false">Embervale sketch</button>
+        </div>
+        <a class="textlink" id="mapfull" target="_blank" rel="noopener">Open full screen</a>
+      </div>
+      <div class="mapframe">
+        <iframe id="mapframe" title="Beria live map" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>
+        <div class="mapmsg" id="mapmsg"><b>Loading the map…</b><span></span></div>
+      </div>
+      <p class="mapnote">Who’s online, every flame altar and the regions of Embervale, live from the server. It’s only up while the server is.</p>
+      <div class="ev-stage-wrap">
+    <div class="ev-stage" id="ev-stage">
+      <canvas id="ev-map" aria-hidden="true"></canvas>
+      <div class="ev-flag" id="ev-flag" hidden><i></i><span id="ev-flag-name"></span></div>
+      <div class="ev-tag" id="ev-tag" aria-hidden="true"></div>
+      <div class="ev-lens" id="ev-lens" tabindex="0" role="group" aria-roledescription="spyglass"
+        aria-label="Spyglass. Use the arrow keys to move it around the map."></div>
+      <p class="ev-note">A sketch of Embervale, not to scale</p>
+    </div>
 
-<section class="view" id="v-about" aria-labelledby="h-about">
-  <div class="art" aria-hidden="true" style="background-image:url(img/risen.jpg);background-position:42% 50%"></div>
-  <h2 id="h-about">About Beria</h2>
-  <p class="sub">A private Enshrouded dedicated server running Kiln, so mods and permissions are managed on the server.</p>
-  <h3>Rules</h3>
-  <ul class="rules">
-    <li>Be respectful in chat and in voice.</li>
-    <li>Don’t grief or destroy other players’ builds.</li>
-    <li>Ask before building close to someone else’s base.</li>
-    <li>Don’t share passwords outside the group.</li>
-    <li>Report bugs and crashes instead of exploiting them.</li>
-  </ul>
-</section>
+    <aside class="evcard" aria-label="Spyglass and Portal Scroll">
+      <p class="ev-k">Your spyglass is over</p>
+      <p class="ev-here" id="ev-here" aria-live="polite"><span>Springlands</span></p>
+      <p class="ev-near" id="ev-near">Wisps drifting nearby</p>
+      <label class="ev-dest">Destination
+        <select id="ev-dest"><option value="">Tap the map, or choose here</option></select>
+      </label>
+      <p class="ev-cost" id="ev-cost" hidden>Costs <b>1 Portal Scroll</b> (10 Runes). The portal home stays open for 10 minutes.</p>
+      <div class="ev-bar" id="ev-bar" hidden><i id="ev-bar-fill"></i></div>
+      <p class="ev-status" id="ev-status" role="status"></p>
+      <button class="ev-hold" id="ev-hold" type="button" disabled>
+        <span class="fill" aria-hidden="true"></span>
+        <span class="lbl" id="ev-hold-lbl">Pick a destination first</span>
+        <span class="lbl-on" aria-hidden="true" id="ev-hold-on">Pick a destination first</span>
+      </button>
+    </aside>
+  </div>
+    </section>
 
-</main>
+    <section class="pane pane-l" id="p-downloads" aria-labelledby="h-dl" hidden>
+      <button class="pane-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="h-dl" tabindex="-1">Downloads</h2>
+      <p class="sub">Download Kiln, enter the mod pack code, enable mods and play</p>
+      <div class="dl two">
+        <div class="card">
+          <h3>Kiln launcher</h3>
+          <p>Latest build for Kiln</p>
+          <a class="act" id="kilnlink" target="_blank" rel="noopener">Download latest Kiln</a>
+        </div>
+        <div class="card warm">
+          <h3>Beria mod pack code</h3>
+          <p>Enter it in Kiln to get the Beria mods from Crucible.</p>
+          <div class="code-row"><code id="crucible"></code><button class="act" id="copycode" type="button">Copy code</button></div>
+        </div>
+      </div>
+      <button class="act ghost steps-toggle" id="steps-toggle" type="button" aria-expanded="false" aria-controls="dl-steps">Show install steps
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="dl-steps" hidden>
+        <ol class="steps tight">
+          <li><div><strong>Download and open Kiln.</strong> <span>Anywhere is fine, not the game folder.</span></div></li>
+          <li><div><strong>Click “Got a code?”</strong> <span>Under the Play button.</span></div></li>
+          <li><div><strong>Enter <b class="ccode"></b>.</strong> <span>Kiln downloads the mod pack.</span></div></li>
+          <li><div><strong>Click All on.</strong> <span>Every mod’s flame lights up orange.</span></div></li>
+          <li><div><strong>Press Play,</strong> <span>then <a href="#join">join the server</a>.</span></div></li>
+        </ol>
+        <div class="shots">
+          <button type="button" aria-label="Enlarge: where Got a code? is"><img alt="Kiln’s Play button with the Got a code? link highlighted underneath it, next to Share to Crucible" src="img/kiln-got-a-code.jpg" width="530" height="290" loading="lazy"></button>
+          <button type="button" aria-label="Enlarge: mods switched off"><img src="img/kiln-mods-off.jpg" alt="Kiln’s mod list with the Beria mods switched off, grey flame icons, and the All on button highlighted" loading="lazy" width="928" height="496"></button>
+          <button type="button" aria-label="Enlarge: mods switched on"><img src="img/kiln-mods-on.jpg" alt="The same mod list after clicking All on, with every flame icon lit orange" loading="lazy" width="928" height="496"></button>
+        </div>
+        <p class="shots-cap">Where <b>Got a code?</b> is, then the mods before and after <b>All on</b>. Click to enlarge.</p>
+      </div>
+    </section>
 
-<aside class="newsbar" id="game" aria-labelledby="h-news" hidden>
-  <h2 id="h-news">Enshrouded news</h2>
-  <p class="playing" id="playing" hidden><span class="flame" aria-hidden="true"></span><span id="playing-text"></span></p>
-  <ul class="news" id="game-news"></ul>
-</aside>
+    <section class="pane pane-l" id="p-mods" aria-labelledby="h-mods" hidden>
+      <button class="pane-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="h-mods" tabindex="-1">Mods running on server</h2>
+      <p class="sub">Current mods running on server and their links to their posted page</p>
+      <div class="modlist names" id="modlist"></div>
+    </section>
+
+    <section class="pane pane-l" id="p-about" aria-labelledby="h-about" hidden>
+      <button class="pane-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="h-about" tabindex="-1">About Beria</h2>
+      <p class="sub">A private Enshrouded dedicated server running Kiln, so mods and permissions are managed on the server.</p>
+      <div class="about-cols">
+        <div>
+          <h3>Rules</h3>
+          <ul class="rules">
+            <li>Be respectful in chat and in voice.</li>
+            <li>Don’t grief or destroy other players’ builds.</li>
+            <li>Ask before building close to someone else’s base.</li>
+            <li>Don’t share passwords outside the group.</li>
+            <li>Report bugs and crashes instead of exploiting them.</li>
+          </ul>
+        </div>
+        <div>
+          <div id="game" hidden>
+            <h3>Enshrouded news</h3>
+            <p class="playing" id="playing" hidden><span class="flame" aria-hidden="true"></span><span id="playing-text"></span></p>
+            <ul class="news" id="game-news"></ul>
+          </div>
+          <p class="disclaimer">Beria is a private fan-run server and is not affiliated with Keen Games.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
-
-<footer><div class="wrap">Beria is a private fan-run server and is not affiliated with Keen Games.</div></footer>
 
 <script>
 // Edit these values to personalise the page.
 var CONFIG = {
   name: "Beria",
   address: "142.181.47.14:15637",
-  guestPassword: "beria",
   kilnUrl: "https://frostdev.io/kiln/download",     // link to the latest Kiln client build
   crucibleCode: "NWG8-SRMG",   // Crucible code for the mod pack
   mapUrl: "https://map.shroudberry.com/",   // the live map's address (its Cloudflare Tunnel hostname), for example https://map.shroudberry.com/
   mods: [
-    {n: "Kiln", d: "Mod loader and permissions system.", url: "https://frostdev.io/kiln/download"},
-    {n: "XHL-Kiln-Core", d: "Shared library the XHL mods below need. Keep it up to date.", url: "https://www.nexusmods.com/enshrouded/mods/377"},
-    {n: "Busy Hands", d: "Part of the Beria mod pack. See its Nexus page for what it does.", url: "https://www.nexusmods.com/enshrouded/mods/369"},
-    {n: "Kiln Auto Loot", d: "Picks up nearby items, empties corpses and chests, harvests ripe crops, and breaks clutter in ruins.", url: "https://github.com/frostdev-ops/kiln-auto-loot"},
-    {n: "XHL Free Climbing", d: "Hold G to climb walls and rock faces. Climbing still uses stamina.", url: "https://www.nexusmods.com/enshrouded/mods/175"},
-    {n: "XHL Vein Mining", d: "Hold ~ while swinging a pickaxe to mine the whole vein of the same ore at once.", url: "https://www.nexusmods.com/enshrouded/mods/129"},
-    {n: "XHL Planting Assistant", d: "Plant a row, a square, or a whole field at once, and harvest nearby ripe crops together.", url: "https://www.nexusmods.com/enshrouded/mods/128"},
-    {n: "Town Portal (Beria)", d: "Our own mod. Craft a Portal Scroll from 10 Runes, read it to go home to your flame altar, walk back through the portal brazier to return. Being tested now: install it once it's on Beria. In Kiln Launcher: Play, Add mods, pick this zip.", url: "mods/beria-town-portal-0.3.0.zip"}
+    {n: "Kiln", url: "https://frostdev.io/kiln/download"},
+    {n: "XHL-Kiln-Core", url: "https://www.nexusmods.com/enshrouded/mods/377"},
+    {n: "Busy Hands", url: "https://www.nexusmods.com/enshrouded/mods/369"},
+    {n: "Kiln Auto Loot", url: "https://github.com/frostdev-ops/kiln-auto-loot"},
+    {n: "XHL Planting Assistant", url: "https://www.nexusmods.com/enshrouded/mods/128"},
+    {n: "Town Portal", ours: true, url: "mods/beria-town-portal-0.3.0.zip"}
   ]
 };
 function $(id){ return document.getElementById(id); }
 document.title = CONFIG.name + " | Enshrouded Server";
-$("srvname").textContent = CONFIG.name;
+(function(){ var t = $("srvname"); t.textContent = ""; t.setAttribute("aria-label", CONFIG.name);
+  CONFIG.name.split("").forEach(function(c, i){ var s = document.createElement("span"); s.className = "ch"; s.setAttribute("aria-hidden", "true");
+    s.textContent = c; s.style.animationDelay = (.15 + i * .07) + "s"; t.appendChild(s); }); })();
+$("brandname").textContent = CONFIG.name;
 $("addr").textContent = CONFIG.address;
-$("pw").textContent = CONFIG.guestPassword;
 $("crucible").textContent = CONFIG.crucibleCode;
 document.querySelectorAll(".ccode").forEach(function(e){ e.textContent = CONFIG.crucibleCode; });
 function setLink(id, url){
@@ -422,43 +747,100 @@ function setLink(id, url){
   else { a.setAttribute("aria-disabled","true"); a.textContent = "Link coming soon"; a.addEventListener("click", function(e){ e.preventDefault(); }); }
 }
 setLink("kilnlink", CONFIG.kilnUrl);
-var ml = $("mods");
+var ml = $("modlist");
 CONFIG.mods.forEach(function(x){
-  var d = document.createElement("div"); d.className = "mod";
+  var d = document.createElement("div"); d.className = "mod" + (x.ours ? " ours" : "");
+  var g = document.createElement("span"); g.className = "glyph"; g.setAttribute("aria-hidden","true");
+  g.textContent = x.n.replace(/^(XHL|Kiln)[ -](?=\S)/, "").charAt(0);
   var b = document.createElement("b");
   if (x.url) {
     var a = document.createElement("a");
     a.href = x.url; a.target = "_blank"; a.rel = "noopener";
     a.textContent = x.n; b.appendChild(a);
   } else { b.textContent = x.n; }
-  var s = document.createElement("span"); s.textContent = x.d;
-  d.appendChild(b); d.appendChild(s); ml.appendChild(d);
+  if (x.ours) { var t = document.createElement("em"); t.textContent = "Made here"; b.appendChild(t); }
+  d.appendChild(g); d.appendChild(b);
+  if (x.d) { var s = document.createElement("span"); s.textContent = x.d; d.appendChild(s); }
+  ml.appendChild(d);
 });
-
-var views = ["home","map","downloads","mods","roles","about"];
+// Pages open as panels over the scene; Home closes them. Close button, Esc or a click on the scene also close.
+var panes = ["join","map","downloads","mods","about"];
 function route(){
-  var h = (location.hash || "#home").slice(1);
-  if (views.indexOf(h) < 0) h = "home";
-  views.forEach(function(v){
-    $("v-"+v).classList.toggle("on", v === h);
-  });
+  var h = (location.hash || "").slice(1);
+  if (panes.indexOf(h) < 0) h = "home";
+  var was = document.body.getAttribute("data-view");
+  panes.forEach(function(p){ $("p-" + p).hidden = p !== h; });
   document.body.setAttribute("data-view", h);
-  document.querySelectorAll(".banner .bg div").forEach(function(d){
-    d.classList.toggle("on", d.getAttribute("data-v") === h);
-  });
-  // Home banner video: play only while Home is showing, and never for visitors who prefer less motion
-  var vid = $("homevid");
-  if (vid) {
-    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (h === "home" && !still) { var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
-    else vid.pause();
-  }
-  document.querySelectorAll("nav a").forEach(function(a){
-    if (a.getAttribute("href") === "#"+h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  document.querySelectorAll("nav a.tab").forEach(function(a){
+    if (a.getAttribute("href") === "#" + h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   if (h === "map") openMap();
-  window.scrollTo(0, 0);
+  if (h !== "home" && was && was !== h) { var t = $("p-" + h).querySelector("h2"); if (t) t.focus({preventScroll: true}); }
 }
+window.addEventListener("scroll", function(){ if (window.scrollY || window.scrollX) window.scrollTo(0, 0); });
+$("banner").addEventListener("scroll", function(){ this.scrollTop = 0; this.scrollLeft = 0; });
+// Panels fill the open space between the nav and the description, so the buttons always stay in view
+function layoutPanes(){
+  var b = $("banner").getBoundingClientRect(), side = document.querySelector(".hero-side").getBoundingClientRect();
+  $("main").style.setProperty("--pb", Math.max(0, Math.round(b.bottom - side.top + 14)) + "px");
+}
+window.addEventListener("resize", layoutPanes);
+if (window.ResizeObserver) new ResizeObserver(layoutPanes).observe(document.querySelector(".hero-side"));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutPanes);
+layoutPanes();
+$("steps-toggle").addEventListener("click", function(){
+  var open = this.getAttribute("aria-expanded") !== "true", steps = $("dl-steps");
+  this.setAttribute("aria-expanded", open ? "true" : "false");
+  this.firstChild.textContent = open ? "Hide install steps " : "Show install steps ";
+  steps.hidden = !open;
+  if (open) steps.scrollIntoView({block: "nearest", behavior: "smooth"});
+});
+function closePane(){ if (document.body.getAttribute("data-view") !== "home") location.hash = "home"; }
+document.querySelectorAll(".pane-x").forEach(function(b){ b.addEventListener("click", closePane); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !e.target.closest(".uptime, .ev-lens, select")) closePane();
+});
+document.addEventListener("click", function(e){
+  if (document.body.getAttribute("data-view") === "home") return;
+  if (e.target.closest(".pane, nav, .hero-side, .statusrow, a")) return;
+  closePane();
+});
+// Map panel: live map or the Embervale sketch
+document.querySelectorAll("#p-map .seg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("p-map").setAttribute("data-mode", b.getAttribute("data-mode"));
+    document.querySelectorAll("#p-map .seg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  });
+});
+// Downloads: click a screenshot to see it full width, click again to shrink it
+document.querySelectorAll(".shots button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var big = !b.classList.contains("big");
+    document.querySelectorAll(".shots button").forEach(function(x){ x.classList.remove("big"); });
+    if (big) { b.classList.add("big"); b.scrollIntoView({block: "nearest", behavior: "smooth"}); }
+  });
+});
+
+// Depth on Home: the layers drift with the pointer (near ones more), and the valley lags behind as you scroll
+(function(){
+  var banner = $("banner"), layers = [].slice.call(banner.querySelectorAll(".plx"));
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  function apply(){
+    var sy = Math.min(window.scrollY, window.innerHeight);
+    layers.forEach(function(l){ var d = +l.getAttribute("data-depth") || 0, k = d / 20;
+      l.style.transform = "translate3d(" + (-cx * d).toFixed(2) + "px," + (-cy * d * .6 + sy * (1 - k) * .35).toFixed(2) + "px,0)"; });
+  }
+  function frame(){ cx += (tx - cx) * .06; cy += (ty - cy) * .06; apply();
+    raf = (Math.abs(tx - cx) > .001 || Math.abs(ty - cy) > .001) ? requestAnimationFrame(frame) : 0; }
+  function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+  window.addEventListener("pointermove", function(e){
+    if (e.pointerType !== "mouse" || (still && still.matches)) return;
+    tx = (e.clientX / window.innerWidth - .5) * 2; ty = (e.clientY / window.innerHeight - .5) * 2; kick();
+  }, {passive: true});
+  window.addEventListener("scroll", function(){ if (!(still && still.matches)) { if (!raf) apply(); } }, {passive: true});
+  apply();
+})();
 
 // Live map: loaded the first time the Map tab opens. It checks the server answers first, so an offline
 // server shows a message here instead of an error page inside the frame, and tries again every 30 s.
@@ -488,6 +870,7 @@ setTimeout(function(){ document.querySelector(".banner").classList.remove("still
 
 // Live server status, from /api/status (asks Steam, cached for a minute)
 function showStatus(d){
+  window.lastStatus = d; if (window.evStatus) window.evStatus(d);
   var el = $("status"), t = $("status-text");
   if (d && d.online === true) {
     el.setAttribute("data-state","online");
@@ -508,11 +891,18 @@ function ago(iso){
   if (h < 48) return h + " h ago";
   return Math.round(h / 24) + " days ago";
 }
+// Uptime timeline. Each block is one 30-minute slot of the last 24 hours (oldest on the left).
+// Hover, tap, or focus the bar and use the arrow keys to read a block; click or Enter pins it.
+var up = {slots: [], end: 0, active: null, pinned: false};
+var UP_TEXT = {1: ["Online the whole time", "var(--ok)"], 0.5: ["Online part of the time", "var(--warn)"],
+               0: ["Offline", "var(--bad)"], none: ["No checks recorded", "var(--faint)"]};
 function showUptime(d){
   var box = $("uptime");
   // Show the bar as soon as history is available, even before the first saved check
   if (!d || !d.history24h) { box.hidden = true; return; }
   var bar = $("uptime-bar"); bar.textContent = "";
+  up.slots = d.history24h;
+  up.end = d.checkedAt ? new Date(d.checkedAt).getTime() : Date.now();
   d.history24h.forEach(function(v){
     var i = document.createElement("i");
     i.className = v === 1 ? "up" : v === 0 ? "down" : v === 0.5 ? "part" : "";
@@ -521,7 +911,168 @@ function showUptime(d){
   // A few hours of data are needed before the percentage means much
   $("uptime-pct").textContent = d.samples24h < 12 ? "collecting…" : d.uptime24h + "%";
   box.hidden = false;
+  if (up.active !== null) showSlot(up.active);
 }
+function hhmm(t){ return new Date(t).toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}); }
+function showSlot(i){
+  var n = up.slots.length; if (!n) return;
+  i = Math.max(0, Math.min(n - 1, i)); up.active = i;
+  var size = 864e5 / n, from = up.end - 864e5 + i * size, to = from + size;
+  var v = up.slots[i], t = UP_TEXT[v == null ? "none" : v] || UP_TEXT.none;
+  var mins = Math.round((up.end - to) / 6e4);
+  var ago = i === n - 1 ? " (now)" : " · " + (mins < 60 ? mins + " min ago" : Math.round(mins / 60) + " h ago");
+  $("upcard-when").textContent = hhmm(from) + " – " + hhmm(to) + ago;
+  $("upcard-what").textContent = t[0];
+  $("upcard-dot").style.background = t[1];
+  var bar = $("uptime-bar"), cells = bar.children;
+  bar.classList.add("active");
+  for (var k = 0; k < cells.length; k++) cells[k].classList.toggle("on", k === i);
+  var card = $("uptime-card"); card.hidden = false;
+  card.classList.toggle("pinned", up.pinned);
+  $("upcard-hint").textContent = up.pinned ? "Pinned. Click again or press Esc to close." : "Click to pin. Esc to close.";
+  // Keep the card over the block, but inside the screen
+  var box = $("uptime").getBoundingClientRect(), cell = cells[i].getBoundingClientRect();
+  var w = card.offsetWidth, x = cell.left + cell.width / 2 - box.left - w / 2;
+  x = Math.max(-box.left + 8, Math.min(x, window.innerWidth - box.left - w - 8));
+  card.style.setProperty("--x", x + "px");
+}
+function hideSlot(){
+  up.active = null; up.pinned = false;
+  $("uptime-card").hidden = true;
+  var bar = $("uptime-bar"); bar.classList.remove("active");
+  for (var k = 0; k < bar.children.length; k++) bar.children[k].classList.remove("on");
+}
+(function(){
+  var bar = $("uptime-bar");
+  function slotAt(x){
+    var r = bar.getBoundingClientRect(), n = up.slots.length || 48;
+    return Math.floor(Math.max(0, Math.min(.9999, (x - r.left) / r.width)) * n);
+  }
+  bar.addEventListener("pointermove", function(e){ if (!up.pinned && e.pointerType === "mouse") showSlot(slotAt(e.clientX)); });
+  bar.addEventListener("pointerleave", function(e){ if (!up.pinned && e.pointerType === "mouse" && document.activeElement !== bar) hideSlot(); });
+  bar.addEventListener("click", function(e){
+    var i = slotAt(e.clientX);
+    if (up.pinned && up.active === i) { hideSlot(); return; }
+    up.pinned = true; showSlot(i);
+  });
+  bar.addEventListener("focus", function(){ if (up.active === null) showSlot(up.slots.length - 1); });
+  bar.addEventListener("blur", function(){ if (!up.pinned) hideSlot(); });
+  bar.addEventListener("keydown", function(e){
+    var n = up.slots.length, i = up.active === null ? n - 1 : up.active;
+    if (e.key === "ArrowLeft") i--; else if (e.key === "ArrowRight") i++;
+    else if (e.key === "Home") i = 0; else if (e.key === "End") i = n - 1;
+    else if (e.key === "Enter" || e.key === " ") { up.pinned = !up.pinned; }
+    else if (e.key === "Escape") { hideSlot(); return; }
+    else return;
+    e.preventDefault(); showSlot((i + n) % n);
+  });
+  document.addEventListener("pointerdown", function(e){ if (up.pinned && !$("uptime").contains(e.target)) hideSlot(); });
+  window.addEventListener("resize", function(){ if (up.active !== null) showSlot(up.active); });
+})();
+
+// Embers rising through the banner. They drift and flicker like sparks off a flame altar, part around the
+// pointer, sleep while the banner is off screen or the tab is hidden, and hold still for reduced motion.
+(function(){
+  var canvas = $("embers"), ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return;
+  var box = canvas.parentNode, w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true, dots = [];
+  var pointer = {x: 0, y: 0, on: false}, RADIUS = 110;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Where the altar's flame sits on screen (Home only), worked out from how the picture is fitted
+  var altar = null;
+  function findAltar(){
+    if (!w) { altar = null; return; }
+    var f = (getComputedStyle(box).getPropertyValue("--focus") || "50% 50%").trim().split(/\s+/).map(parseFloat);
+    var sc = Math.max(w / 3840, h / 2160), x = (w - 3840 * sc) * (f[0] / 100) + 3405 * sc, y = (h - 2160 * sc) * ((f[1] || 50) / 100) + 1125 * sc;
+    altar = {x: w / 2 + (x - w / 2) * 1.06, y: h / 2 + (y - h / 2) * 1.06, s: sc};
+  }
+  function spawn(d, anywhere){
+    var z = [0.45, 0.7, 1][Math.floor(Math.random() * 3)];
+    if (altar && Math.random() < .55) {
+      d.z = z; d.alt = true; d.x = altar.x + (Math.random() - .5) * 70 * altar.s;
+      d.y0 = altar.y - Math.random() * 20 * altar.s; d.y = anywhere ? d.y0 - Math.random() * h * .35 : d.y0;
+      d.vy = -(30 + Math.random() * 50) * z; d.vx = (Math.random() - .5) * 16 * z;
+      d.sw = 8 + Math.random() * 16; d.sf = .6 + Math.random() * 1.6; d.ph = Math.random() * 6.28;
+      d.hue = 20 + Math.random() * 22; d.a = .55 + .45 * z; d.ox = d.oy = 0;
+      return d;
+    }
+    d.alt = false;
+    d.z = z; d.x = Math.random() * w;
+    d.y = anywhere ? Math.random() * h : h + 10 + Math.random() * 40;
+    d.vy = -(14 + Math.random() * 26) * z;           // rise
+    d.vx = (Math.random() - .5) * 8 * z;             // gentle drift
+    d.sw = 6 + Math.random() * 14; d.sf = .6 + Math.random() * 1.4; d.ph = Math.random() * 6.28;
+    d.hue = 18 + Math.random() * 22;                 // deep orange to gold
+    d.a = .35 + .55 * z * (.6 + Math.random() * .4);
+    d.ox = d.oy = 0;
+    return d;
+  }
+  function seed(){
+    var n = Math.round(Math.min(110, Math.max(32, w / 13)));
+    dots = []; for (var i = 0; i < n; i++) dots.push(spawn({}, true));
+  }
+  function resize(){
+    var r = box.getBoundingClientRect(), nw = Math.max(1, Math.round(r.width)), nh = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(nw * dpr); canvas.height = Math.round(nh * dpr);
+    if (!dots.length || Math.abs(nw - w) > 80 || Math.abs(nh - h) > 120) { w = nw; h = nh; findAltar(); seed(); }
+    else { dots.forEach(function(d){ d.x = d.x / w * nw; d.y = d.y / h * nh; if (d.y0) d.y0 = d.y0 / h * nh; }); w = nw; h = nh; findAltar(); }
+  }
+  function draw(t, dt){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < dots.length; i++){
+      var d = dots[i];
+      if (dt > 0){
+        d.y += d.vy * dt;
+        d.x += (d.vx + Math.sin(t * .001 * d.sf + d.ph) * d.sw * .5) * dt;
+        if (d.y < -20 || (d.alt && d.y0 - d.y > h * .5)) spawn(d, false);
+        var tx = 0, ty = 0;
+        if (pointer.on){
+          var dx = d.x - pointer.x, dy = d.y - pointer.y, dist = Math.hypot(dx, dy) || 1;
+          if (dist < RADIUS){ var k = 1 - dist / RADIUS, e = k * k * (3 - 2 * k);
+            tx = dx / dist * e * RADIUS * .45 * d.z; ty = dy / dist * e * RADIUS * .45 * d.z; }
+        }
+        var f = 1 - Math.pow(.0025, dt);
+        d.ox += (tx - d.ox) * f; d.oy += (ty - d.oy) * f;
+      }
+      // Fade in from the bottom, burn out toward the top, flicker on the way
+      var life = Math.max(0, Math.min(1, d.y / h)), fade = Math.min(1, (1 - life) * 6) * Math.pow(life, .6);
+      if (d.alt) { var up = (d.y0 - d.y) / (h * .5); fade = Math.min(1, up * 8) * Math.max(0, 1 - up); }
+      var flick = .7 + .3 * Math.sin(t * .006 * d.sf + d.ph * 3);
+      var a = d.a * fade * flick, x = d.x + d.ox, y = d.y + d.oy, r = Math.max(.6, 2.3 * d.z);
+      if (a <= .01) continue;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
+      g.addColorStop(0, "hsla(" + d.hue + ",100%,62%," + (a * .45) + ")");
+      g.addColorStop(1, "hsla(" + d.hue + ",100%,50%,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 5, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "hsla(" + (d.hue + 12) + ",100%,82%," + a + ")";
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function loop(t){ var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; draw(t, dt); raf = requestAnimationFrame(loop); }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; last = 0; }
+  function sync(){
+    if (still && still.matches) { stop(); draw(0, 0); return; }
+    var run = visible && !document.hidden;
+    if (run && !raf) raf = requestAnimationFrame(loop);
+    if (!run && raf) stop();
+  }
+  window.addEventListener("pointermove", function(e){
+    var r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+    pointer.on = e.pointerType === "mouse" && pointer.y > -RADIUS && pointer.y < r.height + RADIUS;
+  }, {passive: true});
+  document.documentElement.addEventListener("pointerleave", function(){ pointer.on = false; });
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(function(){ resize(); if (!raf) draw(0, 0); }).observe(box);
+  if (window.IntersectionObserver) new IntersectionObserver(function(en){ visible = en[0].isIntersecting; sync(); }).observe(box);
+  document.addEventListener("visibilitychange", sync);
+  if (still && still.addEventListener) still.addEventListener("change", sync);
+  sync();
+})();
 function loadGame(){
   fetch("/api/game").then(function(r){ return r.ok ? r.json() : null; }).then(showGame, function(){});
 }
@@ -578,7 +1129,7 @@ $("copycode").addEventListener("click", function(){
 
 $("copy").addEventListener("click", function(){
   var msg = $("copymsg");
-  function ok(){ msg.textContent = "Address copied. Paste it into Direct Connect."; var c = $("copy"); c.classList.add("lit"); setTimeout(function(){ c.classList.remove("lit"); }, 2000); }
+  function ok(){ msg.textContent = "Address copied. Paste it into Direct Connect."; var c = $("copy"); c.classList.add("lit"); setTimeout(function(){ c.classList.remove("lit"); msg.textContent = "No password needed to join"; }, 2500); }
   function fail(){
     var r = document.createRange(); r.selectNodeContents($("addr"));
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
@@ -586,6 +1137,491 @@ $("copy").addEventListener("click", function(){
   }
   try { navigator.clipboard.writeText(CONFIG.address).then(ok, fail); } catch(e){ fail(); }
 });
+</script>
+<script>
+// ---------- Explore Embervale ----------
+// Adapted from the GoRide hero on 21st.dev: the page is an ink map of Embervale, the spyglass is a
+// window onto it that shows the land under it larger and in colour, with the wisps that drift along
+// the roads. Tap the map (or pick from the list) to choose a destination, then hold to read a Portal
+// Scroll: a portal opens, the spyglass travels the road there, and the trip resets after a moment.
+(function(){
+  var stage = $("ev-stage"), canvas = $("ev-map"), ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return;
+  var lensEl = $("ev-lens"), tagEl = $("ev-tag"), flagEl = $("ev-flag"), select = $("ev-dest");
+  var holdBtn = $("ev-hold"), holdFill = holdBtn.querySelector(".fill"), holdOn = $("ev-hold-on");
+  var motionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  function still(){ return !!(motionQuery && motionQuery.matches); }
+
+  // Rough positions as fractions of the map (x to the right, y down). A sketch, not a survey.
+  var REGIONS = [
+    {n: "Springlands",      x: .21, y: .79, r: .15, c: "#4f7a4c", kind: "meadow", hub: 0},
+    {n: "Low Meadows",      x: .38, y: .67, r: .10, c: "#6a8a4e", kind: "meadow", hub: 3},
+    {n: "Revelwood",        x: .21, y: .52, r: .14, c: "#2f5d3d", kind: "forest", hub: 4},
+    {n: "Blackmire",        x: .11, y: .31, r: .11, c: "#3d4a32", kind: "swamp",  hub: 6},
+    {n: "Veilwater Basin",  x: .39, y: .25, r: .13, c: "#2b6a72", kind: "water",  hub: 8},
+    {n: "Nomad Highlands",  x: .54, y: .47, r: .13, c: "#7d6a4b", kind: "rock",   hub: 10},
+    {n: "Kindlewastes",     x: .81, y: .65, r: .16, c: "#9a7a46", kind: "sand",   hub: 13},
+    {n: "Albaneve Summits", x: .76, y: .25, r: .14, c: "#aab8c9", kind: "snow",   hub: 17},
+    {n: "Cinder’s Cradle",  x: .58, y: .09, r: .10, c: "#8a3a22", kind: "lava",   hub: 19}
+  ];
+  var NODES = [[.21,.79],[.32,.88],[.09,.68],[.38,.67],[.21,.52],[.31,.41],[.11,.31],[.2,.17],[.39,.25],[.49,.33],
+               [.54,.47],[.46,.58],[.65,.55],[.81,.65],[.9,.79],[.69,.8],[.67,.38],[.76,.25],[.89,.33],[.58,.09],[.47,.14],[.86,.12]];
+  var EDGES = [[0,1],[0,2],[0,3],[0,4],[2,4],[3,4],[3,11],[4,5],[4,6],[6,7],[7,8],[5,8],[5,9],[8,9],[8,20],[20,19],
+               [9,10],[10,11],[10,12],[12,13],[13,14],[13,15],[15,11],[15,1],[12,16],[9,16],[16,17],[17,18],[18,13],[17,21],[21,19],[18,14]];
+  var RIVER = [[.39,.2],[.33,.35],[.37,.5],[.33,.63],[.29,.8],[.27,1.04]];
+  var ZOOM = 1.8, OPEN_MS = 1500, ARRIVED_MS = 4200, HOLD_MS = 750;
+
+  var W = 0, H = 0, dpr = 1, lensR = 70, ink = null, rev = null, revScale = 1;
+  var curves = [], adj = [], wisps = [];
+  var lens = {x: .27, y: .72};          // fractions, so a resize keeps the spot
+  var hoverNode = -1, dest = -1, state = "idle", route = null, travelT = 0, phaseStart = 0, timer = 0;
+  var raf = 0, last = 0, visible = true, dirty = true;
+
+  // Steady pseudo-random numbers, so the drawing never reshuffles between visits
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(f){ return {x: f[0] * W, y: f[1] * H}; }
+  function bez(c, t){ var u = 1 - t; return {x: u*u*c.a.x + 2*u*t*c.c.x + t*t*c.b.x, y: u*u*c.a.y + 2*u*t*c.c.y + t*t*c.b.y}; }
+  function dist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+  function lensPt(){ return {x: lens.x * W, y: lens.y * H}; }
+  function nearestNode(p){ var best = 0, bd = Infinity; NODES.forEach(function(n, i){ var d = dist(p, px(n)); if (d < bd) { bd = d; best = i; } }); return best; }
+  function regionAt(p){ var best = REGIONS[0], bd = Infinity; REGIONS.forEach(function(r){ var d = Math.hypot(p.x - r.x * W, (p.y - r.y * H) * 1.2); if (d < bd) { bd = d; best = r; } }); return best; }
+  function regionOfNode(i){ return regionAt(px(NODES[i])); }
+
+  // ---- geometry: each road is a gentle curve between two waypoints ----
+  function buildCurves(){
+    var rand = rng(7);
+    adj = NODES.map(function(){ return []; });
+    curves = EDGES.map(function(e, i){
+      var a = px(NODES[e[0]]), b = px(NODES[e[1]]), len = dist(a, b);
+      var bend = (rand() < .5 ? -1 : 1) * (.08 + rand() * .12) * len;
+      var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      var c = {x: (a.x + b.x) / 2 + nx * bend, y: (a.y + b.y) / 2 + ny * bend};
+      var cv = {a: a, b: b, c: c, from: e[0], to: e[1]};
+      var L = 0, p = a; for (var k = 1; k <= 16; k++) { var q = bez(cv, k / 16); L += dist(p, q); p = q; }
+      cv.len = L;
+      adj[e[0]].push({edge: i, to: e[1], fwd: true});
+      adj[e[1]].push({edge: i, to: e[0], fwd: false});
+      return cv;
+    });
+  }
+  function seedWisps(){
+    var rand = rng(21);
+    wisps = [];
+    for (var i = 0; i < 16; i++) wisps.push({e: Math.floor(rand() * EDGES.length), t: rand(), dir: rand() < .5 ? 1 : -1,
+      v: 14 + rand() * 18, ph: rand() * 6.28});
+  }
+  function stepWisps(dt){
+    wisps.forEach(function(w){
+      var cv = curves[w.e]; w.t += w.dir * w.v * dt / cv.len;
+      if (w.t > 1 || w.t < 0) {
+        var at = w.t > 1 ? cv.to : cv.from, opts = adj[at].filter(function(o){ return o.edge !== w.e; });
+        if (!opts.length) opts = adj[at];
+        var o = opts[Math.floor(Math.random() * opts.length)];
+        w.e = o.edge; w.dir = o.fwd ? 1 : -1; w.t = o.fwd ? 0 : 1;
+      }
+    });
+  }
+  function wispPos(w){ return bez(curves[w.e], Math.max(0, Math.min(1, w.t))); }
+
+  // ---- shortest road from one waypoint to another (Dijkstra over a small graph) ----
+  function pathNodes(s, t){
+    var d = NODES.map(function(){ return Infinity; }), prev = [], done = [];
+    d[s] = 0;
+    for (;;) {
+      var u = -1; d.forEach(function(v, i){ if (!done[i] && v < Infinity && (u < 0 || v < d[u])) u = i; });
+      if (u < 0 || u === t) break; done[u] = true;
+      adj[u].forEach(function(o){ var nd = d[u] + curves[o.edge].len; if (nd < d[o.to]) { d[o.to] = nd; prev[o.to] = {n: u, o: o}; } });
+    }
+    var steps = []; for (var v = t; v !== s && prev[v]; v = prev[v].n) steps.unshift(prev[v].o);
+    return steps;
+  }
+  function buildRoute(){
+    if (dest < 0) return null;
+    var start = lensPt(), s = nearestNode(start), pts = [start];
+    pathNodes(s, dest).forEach(function(o){ var cv = curves[o.edge];
+      for (var k = 1; k <= 14; k++) pts.push(bez(cv, o.fwd ? k / 14 : 1 - k / 14)); });
+    if (pts.length === 1) pts.push(px(NODES[dest]));
+    var acc = [0]; for (var i = 1; i < pts.length; i++) acc.push(acc[i - 1] + dist(pts[i - 1], pts[i]));
+    return {pts: pts, acc: acc, len: acc[acc.length - 1]};
+  }
+  function along(r, f){
+    var target = f * r.len, i = 1; while (i < r.pts.length - 1 && r.acc[i] < target) i++;
+    var a = r.pts[i - 1], b = r.pts[i], seg = (r.acc[i] - r.acc[i - 1]) || 1, k = (target - r.acc[i - 1]) / seg;
+    return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, i: i};
+  }
+
+  // ---- the two drawings: ink for the page, colour for the spyglass ----
+  var land = [];
+  function buildLand(){
+    var rand = rng(5), m = Math.min(W, H) * 1.15; land = [];
+    curves.forEach(function(cv){ var n = Math.max(2, Math.round(cv.len / (m * .045)));
+      for (var k = 0; k <= n; k++) { var p = bez(cv, k / n);
+        land.push({x: p.x + (rand() - .5) * m * .05, y: p.y + (rand() - .5) * m * .05, r: m * (.06 + rand() * .05)}); } });
+    REGIONS.forEach(function(r){ for (var k = 0; k < 7; k++) { var a = rand() * 6.2832, d = rand() * r.r * m * .55;
+      land.push({x: r.x * W + Math.cos(a) * d, y: r.y * H + Math.sin(a) * d * .8, r: m * (.07 + rand() * .06)}); } });
+  }
+  function landPath(g, grow){
+    var m = Math.min(W, H) * 1.15; g.beginPath();
+    land.forEach(function(c){ var r = c.r + grow * m; g.moveTo(c.x + r, c.y); g.arc(c.x, c.y, r, 0, 6.2832); });
+  }
+  function riverPath(g){
+    var p = RIVER.map(px); g.beginPath(); g.moveTo(p[0].x, p[0].y);
+    for (var i = 1; i < p.length - 1; i++) { var m = {x: (p[i].x + p[i + 1].x) / 2, y: (p[i].y + p[i + 1].y) / 2}; g.quadraticCurveTo(p[i].x, p[i].y, m.x, m.y); }
+    g.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+  }
+  function roads(g){ curves.forEach(function(cv){ g.beginPath(); g.moveTo(cv.a.x, cv.a.y); g.quadraticCurveTo(cv.c.x, cv.c.y, cv.b.x, cv.b.y); g.stroke(); }); }
+  function altar(g, p, s, fill, glow){
+    if (glow) { var gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 3.2); gr.addColorStop(0, glow); gr.addColorStop(1, "rgba(255,140,50,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, s * 3.2, 0, 6.2832); g.fill(); }
+    g.fillStyle = fill; g.beginPath(); g.moveTo(p.x, p.y - s); g.lineTo(p.x + s * .7, p.y); g.lineTo(p.x, p.y + s); g.lineTo(p.x - s * .7, p.y); g.closePath(); g.fill();
+  }
+  function layer(scale){
+    var c = document.createElement("canvas"); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+    var g = c.getContext("2d"); g.setTransform(scale, 0, 0, scale, 0, 0); return {c: c, g: g};
+  }
+  function drawInk(){
+    var L = layer(dpr), g = L.g;
+    landPath(g, .01); g.fillStyle = "#1a2a4a"; g.fill();       // coastline
+    landPath(g, 0); g.fillStyle = "#0e1830"; g.fill();         // land
+    // fine latitude lines, the way an old chart is ruled
+    g.strokeStyle = "rgba(147,161,189,.05)"; g.lineWidth = 1;
+    for (var y = H * .08; y < H; y += H / 9) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    riverPath(g); g.strokeStyle = "rgba(120,160,220,.22)"; g.lineWidth = Math.max(4, W * .008); g.lineCap = "round"; g.stroke();
+    g.setLineDash([2, 6]); g.strokeStyle = "rgba(220,228,245,.28)"; g.lineWidth = 1.3; roads(g); g.setLineDash([]);
+    REGIONS.forEach(function(r){ altar(g, px(NODES[r.hub]), 4, "rgba(240,145,58,.75)"); });
+    // compass rose
+    var cx = W - 46, cy = H - 46; g.strokeStyle = "rgba(220,228,245,.25)"; g.fillStyle = "rgba(220,228,245,.3)"; g.lineWidth = 1;
+    g.beginPath(); g.arc(cx, cy, 18, 0, 6.2832); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy - 26); g.lineTo(cx + 4, cy); g.lineTo(cx, cy + 26); g.lineTo(cx - 4, cy); g.closePath(); g.fill();
+    g.font = "600 11px " + getComputedStyle(document.body).fontFamily; g.textAlign = "center"; g.fillText("N", cx, cy - 30);
+    ink = L.c;
+  }
+  function drawReveal(){
+    revScale = Math.min(dpr * ZOOM, 3);
+    var L = layer(revScale), g = L.g, rand = rng(99);
+    g.fillStyle = "#0a2133"; g.fillRect(0, 0, W, H);
+    // sea swell
+    g.strokeStyle = "rgba(140,190,220,.08)"; g.lineWidth = 1;
+    for (var i = 0; i < 70; i++) { var sx = rand() * W, sy = rand() * H; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + 5, sy - 3, sx + 10, sy); g.stroke(); }
+    landPath(g, .01); g.fillStyle = "#b9a67e"; g.fill();        // sandy shore
+    landPath(g, .004); g.fillStyle = "#2c3a33"; g.fill();       // land
+    g.globalCompositeOperation = "source-atop";
+    REGIONS.forEach(function(r){
+      var p = {x: r.x * W, y: r.y * H}, rr = r.r * W * 1.25, gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
+      gr.addColorStop(0, r.c); gr.addColorStop(.7, r.c + "aa"); gr.addColorStop(1, r.c + "00");
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rr, 0, 6.2832); g.fill();
+    });
+    // texture: trees, peaks, dunes, reeds, ripples and embers, scattered in each region
+    REGIONS.forEach(function(r){
+      for (var k = 0; k < 90; k++) {
+        var a = rand() * 6.2832, d = Math.sqrt(rand()) * r.r * W, x = r.x * W + Math.cos(a) * d, y = r.y * H + Math.sin(a) * d * .8;
+        g.lineWidth = 1;
+        if (r.kind === "forest" || r.kind === "meadow") { g.fillStyle = r.kind === "forest" ? "rgba(16,40,24,.75)" : "rgba(40,70,36,.55)";
+          g.beginPath(); g.arc(x, y, r.kind === "forest" ? 2.4 : 1.4, 0, 6.2832); g.fill(); }
+        else if (r.kind === "rock" || r.kind === "snow") { g.strokeStyle = r.kind === "snow" ? "rgba(255,255,255,.7)" : "rgba(40,30,20,.55)";
+          g.beginPath(); g.moveTo(x - 4, y + 3); g.lineTo(x, y - 3); g.lineTo(x + 4, y + 3); g.stroke(); }
+        else if (r.kind === "sand") { g.strokeStyle = "rgba(90,60,25,.45)"; g.beginPath(); g.arc(x, y + 4, 5, 3.6, 5.8); g.stroke(); }
+        else if (r.kind === "swamp") { g.strokeStyle = "rgba(20,30,15,.7)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 4); g.moveTo(x + 2, y); g.lineTo(x + 3, y - 3); g.stroke(); }
+        else if (r.kind === "water") { g.strokeStyle = "rgba(190,235,240,.35)"; g.beginPath(); g.moveTo(x - 3, y); g.quadraticCurveTo(x, y - 2, x + 3, y); g.stroke(); }
+        else if (r.kind === "lava") { g.fillStyle = "rgba(255,140,50," + (.3 + rand() * .5) + ")"; g.beginPath(); g.arc(x, y, 1.2, 0, 6.2832); g.fill(); }
+      }
+    });
+    g.globalCompositeOperation = "source-over";
+    riverPath(g); g.lineCap = "round"; g.strokeStyle = "#1d5f80"; g.lineWidth = Math.max(5, W * .009); g.stroke();
+    g.strokeStyle = "rgba(170,220,240,.5)"; g.lineWidth = 1.2; g.stroke();
+    g.lineCap = "round"; g.strokeStyle = "rgba(20,12,6,.55)"; g.lineWidth = 3.4; roads(g);
+    g.strokeStyle = "#e9c07a"; g.lineWidth = 1.5; roads(g);
+    REGIONS.forEach(function(r){ altar(g, px(NODES[r.hub]), 4.5, "#ffc98a", "rgba(255,150,60,.55)"); });
+    g.font = "italic 600 11px " + "\"Cormorant Garamond\", Georgia, serif"; g.textAlign = "center"; g.fillStyle = "rgba(255,246,228,.92)";
+    g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 3;
+    REGIONS.forEach(function(r){ var p = px(NODES[r.hub]); g.fillText(r.n, p.x, p.y - 9); });
+    g.shadowBlur = 0;
+    rev = L.c;
+  }
+
+  // ---- each frame ----
+  function draw(t){
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(ink, 0, 0, W, H);
+    var lp = lensPt(), here = regionAt(lp), hov = hoverNode >= 0 ? regionOfNode(hoverNode) : null, dst = dest >= 0 ? regionOfNode(dest) : null;
+    // region names written large across the land, the one under the spyglass lit in ember
+    var fs = Math.max(11, Math.min(38, W * .034));
+    ctx.font = "600 " + fs + "px \"Cormorant Garamond\", Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    REGIONS.forEach(function(r){
+      ctx.fillStyle = r === here ? "rgba(255,190,120,.6)" : r === dst ? "rgba(255,201,138,.4)" : r === hov ? "rgba(231,236,246,.26)" : "rgba(231,236,246,.11)";
+      ctx.fillText(r.n, r.x * W, r.y * H + fs * .9);
+    });
+    // the route: dotted while choosing, a burning line once travelling
+    if (route) {
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (state === "travel" || state === "arrived") {
+        var upTo = state === "travel" ? along(route, travelT) : {i: route.pts.length};
+        ctx.strokeStyle = "rgba(255,170,90,.9)"; ctx.lineWidth = 2.5; ctx.shadowColor = "rgba(255,140,50,.9)"; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.moveTo(route.pts[0].x, route.pts[0].y);
+        for (var i = 1; i < upTo.i; i++) ctx.lineTo(route.pts[i].x, route.pts[i].y);
+        if (upTo.x != null) ctx.lineTo(upTo.x, upTo.y);
+        ctx.stroke(); ctx.shadowBlur = 0;
+      } else {
+        ctx.setLineDash([1, 8]); ctx.strokeStyle = "rgba(255,201,138,.85)"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); route.pts.forEach(function(p, i){ i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    // wisps on the page: tiny sparks
+    wisps.forEach(function(w){ var p = wispPos(w), a = .45 + .3 * Math.sin((t || 0) * .004 + w.ph);
+      ctx.fillStyle = "rgba(255,200,140," + a + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 6.2832); ctx.fill(); });
+    // destination marker
+    if (dest >= 0) { var dp = px(NODES[dest]);
+      ctx.fillStyle = "rgba(240,145,58,.25)"; ctx.beginPath(); ctx.arc(dp.x, dp.y, 9, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#f0913a"; ctx.beginPath(); ctx.arc(dp.x, dp.y, 4, 0, 6.2832); ctx.fill(); }
+    // portal rings while it opens, at the spyglass and at the destination
+    if (state === "opening" && dest >= 0) {
+      var k = Math.min(1, (performance.now() - phaseStart) / OPEN_MS);
+      [lp, px(NODES[dest])].forEach(function(p){
+        for (var j = 0; j < 3; j++) { var q = (k * 1.6 + j / 3) % 1;
+          ctx.strokeStyle = "rgba(255,180,100," + (1 - q) * .9 + ")"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 6 + q * 34, 0, 6.2832); ctx.stroke(); }
+      });
+    }
+    // the spyglass: the colour map, larger, centred on the same point
+    ctx.save();
+    ctx.beginPath(); ctx.arc(lp.x, lp.y, lensR, 0, 6.2832); ctx.clip();
+    ctx.translate(lp.x, lp.y); ctx.scale(ZOOM, ZOOM); ctx.translate(-lp.x, -lp.y);
+    ctx.drawImage(rev, 0, 0, W, H);
+    if (route) { ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.setLineDash(state === "idle" ? [1 / ZOOM * 2, 7 / ZOOM] : []); ctx.strokeStyle = state === "idle" ? "rgba(255,246,228,.9)" : "rgba(255,170,90,.95)";
+      ctx.lineWidth = 3 / ZOOM; ctx.beginPath(); route.pts.forEach(function(p, i){ i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.setLineDash([]); }
+    wisps.forEach(function(w){ var p = wispPos(w), a = .6 + .4 * Math.sin((t || 0) * .005 + w.ph), gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5);
+      gr.addColorStop(0, "rgba(255,230,180," + a + ")"); gr.addColorStop(.35, "rgba(255,160,70," + a * .7 + ")"); gr.addColorStop(1, "rgba(255,120,40,0)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 6.2832); ctx.fill(); });
+    if (dest >= 0) altar(ctx, px(NODES[dest]), 6, "#ff9d4a", "rgba(255,150,60,.8)");
+    ctx.restore();
+    // glass: darker towards the rim, and you at the centre
+    var vg = ctx.createRadialGradient(lp.x, lp.y, lensR * .55, lp.x, lp.y, lensR);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(4,6,14,.55)");
+    ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(lp.x, lp.y, lensR, 0, 6.2832); ctx.fill();
+    if (state !== "travel") {
+      ctx.strokeStyle = "rgba(255,246,228,.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lp.x, lp.y, 7, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = "#ffc98a"; ctx.beginPath(); ctx.arc(lp.x, lp.y, 2.5, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  // ---- the card beside the map ----
+  var lastHere = "", lastNear = -1;
+  function updateCard(){
+    var lp = lensPt(), here = regionAt(lp).n;
+    if (here !== lastHere) {
+      lastHere = here;
+      var el = $("ev-here"); el.innerHTML = ""; var s = document.createElement("span"); s.textContent = here; s.className = "roll"; el.appendChild(s);
+      lensEl.setAttribute("aria-label", "Spyglass over " + here + ". Use the arrow keys to move it around the map.");
+    }
+    var near = wisps.filter(function(w){ return dist(wispPos(w), lp) < lensR * 1.4; }).length;
+    if (near !== lastNear) { lastNear = near;
+      $("ev-near").textContent = near === 0 ? "No wisps nearby, just mist" : near === 1 ? "1 wisp drifting nearby" : near + " wisps drifting nearby"; }
+  }
+  function placeLens(){
+    var lp = lensPt();
+    lensEl.style.width = lensEl.style.height = lensR * 2 + "px";
+    lensEl.style.transform = "translate(" + (lp.x - lensR) + "px," + (lp.y - lensR) + "px)";
+    if (dest >= 0) { var dp = px(NODES[dest]); flagEl.style.left = dp.x + "px"; flagEl.style.top = dp.y + "px"; }
+  }
+  function setHold(text, enabled, busy){
+    $("ev-hold-lbl").textContent = text; holdOn.textContent = text;
+    holdBtn.disabled = !enabled; holdBtn.setAttribute("data-busy", busy ? "true" : "false");
+  }
+  function setDest(i){
+    if (state !== "idle") return;
+    dest = i;
+    if (i < 0) { flagEl.hidden = true; $("ev-cost").hidden = true; route = null; select.value = "";
+      setHold("Pick a destination first", false); $("ev-status").textContent = ""; dirty = true; return; }
+    var r = regionOfNode(i);
+    $("ev-flag-name").textContent = r.n;
+    flagEl.hidden = false; $("ev-cost").hidden = false;
+    select.value = String(REGIONS.indexOf(r));
+    route = buildRoute();
+    if (regionAt(lensPt()) === r && route.len < lensR) { $("ev-status").textContent = "You’re already there. Pick somewhere further away.";
+      setHold("Hold to read a Portal Scroll", false); }
+    else { $("ev-status").textContent = ""; setHold("Hold to read a Portal Scroll", true); }
+    placeLens(); dirty = true; kick();
+  }
+  function setLens(x, y){
+    var m = lensR + 6;
+    lens.x = Math.max(m / W, Math.min(1 - m / W, x / W)); lens.y = Math.max(m / H, Math.min(1 - m / H, y / H));
+    if (dest >= 0 && state === "idle") route = buildRoute();
+    placeLens(); updateCard(); dirty = true; kick();
+  }
+
+  // ---- reading the scroll: open, travel, arrive, reset ----
+  function startTrip(){
+    if (state !== "idle" || dest < 0) return;
+    route = buildRoute(); var to = regionOfNode(dest).n;
+    select.disabled = true; stage.setAttribute("data-busy", "true");
+    if (still()) { finishTrip(); return; }
+    state = "opening"; phaseStart = performance.now();
+    setHold("Reading the scroll…", false, true);
+    $("ev-status").innerHTML = "Opening a portal to <b></b>…"; $("ev-status").querySelector("b").textContent = to;
+    $("ev-bar").hidden = false; $("ev-bar-fill").style.width = "0%";
+    kick();
+  }
+  function finishTrip(){
+    var to = regionOfNode(dest), p = px(NODES[dest]);
+    state = "arrived"; lens.x = p.x / W; lens.y = p.y / H; placeLens(); updateCard();
+    $("ev-bar").hidden = true;
+    $("ev-status").innerHTML = "Welcome to <b></b>. Walk back through the portal to go home."; $("ev-status").querySelector("b").textContent = to.n;
+    setHold("Portal open", false, true);
+    flagEl.hidden = true; dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      state = "idle"; select.disabled = false; stage.removeAttribute("data-busy");
+      setDest(-1); $("ev-status").textContent = ""; dirty = true; kick();
+    }, ARRIVED_MS);
+  }
+  function tick(now){
+    if (state === "opening") {
+      var k = Math.min(1, (now - phaseStart) / OPEN_MS); $("ev-bar-fill").style.width = k * 100 + "%";
+      if (k >= 1) { state = "travel"; phaseStart = now; travelT = 0; flagEl.hidden = true;
+        $("ev-status").innerHTML = "Stepping through to <b></b>…"; $("ev-status").querySelector("b").textContent = regionOfNode(dest).n; }
+    } else if (state === "travel") {
+      var dur = Math.max(1200, Math.min(2600, route.len * 4));
+      var f = Math.min(1, (now - phaseStart) / dur); travelT = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      var p = along(route, travelT); lens.x = p.x / W; lens.y = p.y / H; placeLens(); updateCard();
+      $("ev-bar-fill").style.width = travelT * 100 + "%"; $("ev-bar").hidden = false;
+      if (f >= 1) finishTrip();
+    }
+  }
+
+  // ---- loop: runs while the map is on screen and the tab is visible ----
+  function loop(now){
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    if (!still()) stepWisps(dt);
+    tick(now);
+    if (!still() || dirty || state !== "idle") { draw(now); dirty = false; updateCard(); }
+    else { stop(); return; }   // reduced motion and nothing changing: rest until the next change
+    raf = requestAnimationFrame(loop);
+  }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; last = 0; }
+  function kick(){ if (!raf && visible && !document.hidden && W) raf = requestAnimationFrame(loop); }
+  function sync(){ if (visible && !document.hidden) kick(); else stop(); }
+
+  function resize(){
+    var r = stage.getBoundingClientRect(); if (r.width < 10) return;
+    W = Math.round(r.width); H = Math.round(r.height); dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    lensR = Math.round(Math.max(56, Math.min(110, Math.min(W, H) * .2)));
+    buildCurves(); buildLand(); if (!wisps.length) seedWisps();
+    drawInk(); drawReveal();
+    if (dest >= 0 && state === "idle") route = buildRoute();
+    setLens(lens.x * W, lens.y * H); draw(performance.now()); kick();
+  }
+
+  // ---- pointer: drag the spyglass; tap the map to pick a destination ----
+  var drag = null;
+  function local(e){ var r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+  lensEl.addEventListener("pointerdown", function(e){
+    if (state !== "idle" || e.button > 0) return;
+    var p = local(e), lp = lensPt(); drag = {dx: lp.x - p.x, dy: lp.y - p.y, moved: false, x0: p.x, y0: p.y};
+    lensEl.setPointerCapture(e.pointerId); tagEl.style.opacity = 0; e.preventDefault();
+  });
+  lensEl.addEventListener("pointermove", function(e){
+    if (!drag) return; var p = local(e);
+    if (Math.abs(p.x - drag.x0) + Math.abs(p.y - drag.y0) > 4) drag.moved = true;
+    setLens(p.x + drag.dx, p.y + drag.dy);
+  });
+  function endDrag(e){
+    if (!drag) return;
+    // A tap on the spyglass (no drag) picks the spot under it, the same as tapping the map there
+    if (!drag.moved && e.type === "pointerup") { var p = local(e); setDest(nearestNode(p)); }
+    drag = null;
+  }
+  lensEl.addEventListener("pointerup", endDrag);
+  lensEl.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("click", function(e){
+    if (e.target === lensEl || state !== "idle") return;
+    setDest(nearestNode(local(e)));
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (e.pointerType !== "mouse" || drag || e.target === lensEl || state !== "idle") { tagEl.style.opacity = 0; if (hoverNode >= 0) { hoverNode = -1; dirty = true; } return; }
+    var p = local(e), n = nearestNode(p);
+    if (n !== hoverNode) { hoverNode = n; dirty = true; tagEl.textContent = "Travel to " + regionOfNode(n).n; }
+    tagEl.style.transform = "translate(" + (p.x + 14) + "px," + (p.y + 14) + "px)"; tagEl.style.opacity = 1;
+  });
+  stage.addEventListener("pointerleave", function(){ tagEl.style.opacity = 0; hoverNode = -1; dirty = true; });
+  lensEl.addEventListener("keydown", function(e){
+    if (state !== "idle") return;
+    var step = (e.shiftKey ? .08 : .025) * W, lp = lensPt();
+    if (e.key === "ArrowLeft") lp.x -= step; else if (e.key === "ArrowRight") lp.x += step;
+    else if (e.key === "ArrowUp") lp.y -= step; else if (e.key === "ArrowDown") lp.y += step;
+    else if (e.key === "Enter" || e.key === " ") { setDest(nearestNode(lp)); e.preventDefault(); return; }
+    else return;
+    e.preventDefault(); setLens(lp.x, lp.y);
+  });
+
+  // ---- destination list, for keyboards and small screens ----
+  REGIONS.forEach(function(r, i){ var o = document.createElement("option"); o.value = i; o.textContent = r.n; select.appendChild(o); });
+  select.addEventListener("change", function(){ setDest(select.value === "" ? -1 : REGIONS[+select.value].hub); });
+
+  // ---- press and hold: the button fills with ember; letting go early rolls it back ----
+  var holdT = 0, holdRaf = 0, holding = false, holdLast = 0;
+  function paintHold(){ holdFill.style.transform = "scaleX(" + holdT + ")"; holdOn.style.clipPath = "inset(0 " + (100 - holdT * 100) + "% 0 0)"; }
+  function holdLoop(now){
+    var dt = holdLast ? now - holdLast : 16; holdLast = now;
+    holdT = Math.max(0, Math.min(1, holdT + (holding ? dt / HOLD_MS : -dt / 250)));
+    paintHold();
+    if (holding && holdT >= 1) { holding = false; holdT = 0; paintHold(); holdRaf = 0; holdLast = 0; startTrip(); return; }
+    if (holding || holdT > 0) holdRaf = requestAnimationFrame(holdLoop); else { holdRaf = 0; holdLast = 0; }
+  }
+  holdBtn.addEventListener("pointerdown", function(e){
+    if (holdBtn.disabled || e.button > 0) return;
+    if (still()) { startTrip(); return; }
+    holding = true; holdBtn.setPointerCapture(e.pointerId); if (!holdRaf) holdRaf = requestAnimationFrame(holdLoop);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(t){ holdBtn.addEventListener(t, function(){ holding = false; if (!holdRaf && holdT > 0) holdRaf = requestAnimationFrame(holdLoop); }); });
+  holdBtn.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startTrip(); } });
+
+  // ---- the headline's second line rolls through a few phrases, word by word ----
+  var PHRASES = ["one scroll from home.", "under a hunter’s moon.", "waiting past the mist.", "better with friends."];
+  var phraseI = 0, phraseEl = $("ev-phrase") || document.createElement("span");
+  function showPhrase(text, animate){
+    phraseEl.textContent = "";
+    text.split(" ").forEach(function(w, i){ var s = document.createElement("span"); s.className = "w" + (animate ? " in" : ""); s.textContent = w;
+      s.style.animationDelay = (.12 + i * .09) + "s"; phraseEl.appendChild(s); });
+  }
+  showPhrase(PHRASES[0], false);
+  setInterval(function(){
+    if (still() || document.hidden || !visible) return;
+    var words = phraseEl.querySelectorAll(".w");
+    words.forEach(function(w, i){ w.className = "w out"; w.style.animationDelay = i * .05 + "s"; });
+    setTimeout(function(){ phraseI = (phraseI + 1) % PHRASES.length; showPhrase(PHRASES[phraseI], true); }, 420 + words.length * 50);
+  }, 3400);
+
+  // ---- live ticker: real players on Beria, counted up from the last figure ----
+  var shown = null;
+  window.evStatus = function(d){
+    var box = $("ev-live"), txt = $("ev-live-text"); if (!box) return;
+    if (d && d.online === true && d.players != null) {
+      box.setAttribute("data-state", "online");
+      var from = shown == null ? d.players : shown, to = d.players, t0 = performance.now();
+      txt.innerHTML = "<b>" + from + "</b> " + (to === 1 ? "adventurer" : "adventurers") + " in Embervale right now";
+      var b = txt.querySelector("b");
+      (function count(now){ var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(from + (to - from) * e); if (k < 1 && !still()) requestAnimationFrame(count); else b.textContent = to; })(t0);
+      shown = to;
+    } else if (d && d.online === true) { box.setAttribute("data-state", "online"); txt.textContent = "Beria is online. Come say hi."; }
+    else if (d && d.online === false) { box.setAttribute("data-state", "offline"); txt.textContent = "Beria is offline right now. Back soon."; }
+    else { box.setAttribute("data-state", "offline"); txt.textContent = "Couldn’t reach Beria just now."; }
+  };
+  if (window.lastStatus !== undefined) window.evStatus(window.lastStatus);
+
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener("resize", resize);
+  if (window.IntersectionObserver) new IntersectionObserver(function(en){ visible = en[0].isIntersecting; sync(); }).observe(stage);
+  document.addEventListener("visibilitychange", sync);
+  if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", function(){ dirty = true; kick(); });
+  // The colour map's names use the serif face; redraw once it has loaded
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (W) { drawReveal(); dirty = true; kick(); } });
+  resize();
+})();
 </script>
 </body>
 </html>
