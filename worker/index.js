@@ -10,6 +10,13 @@
 //
 // Every 5 minutes a scheduled check saves a sample to the HISTORY KV store,
 // which powers "last seen online" and the 24-hour uptime bar.
+//
+//   POST /api/suggest  { name, message, website, startedAt, token }  ->  { ok } or { ok: false, error }
+// The About page's suggestion box. Mails the suggestion to the admins through
+// the EMAIL binding to the SUGGEST_TO secret (a verified address; not in this public repo).
+// Anti-spam: same-origin JSON only, size cap, honeypot field, minimum time on
+// the form, length/link/repeat checks, Turnstile when TURNSTILE_SECRET is set,
+// duplicate check, and per-visitor and daily limits kept in HISTORY under "sg:".
 
 const SERVER_IP = "142.181.47.14";
 const SERVER_PORTS = [15640, 15641]; // Beria Public: game port and query port (Beria itself is 15636/15637)
@@ -23,6 +30,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/status") return status(request, env, ctx);
     if (url.pathname === "/api/game") return game(request, ctx);
+    if (url.pathname === "/api/suggest") return suggest(request, env);
     return env.ASSETS.fetch(request);
   },
 
@@ -231,4 +239,115 @@ async function officialNews() {
     url: n.gid ? `https://store.steampowered.com/news/app/${ENSHROUDED_APPID}/view/${n.gid}` : n.url,
     date: new Date(n.date * 1000).toISOString(),
   }));
+}
+
+// ---------- suggestion box ----------
+
+const SUGGEST_FROM = { email: "suggestions@shroudberry.com", name: "Beria suggestion box" };
+const SG = {
+  minChars: 10, maxChars: 1000, maxName: 40, maxLinks: 1,
+  minSeconds: 4,          // a person needs a few seconds to write something
+  perVisitor10Min: 3,     // per IP address
+  perVisitorDay: 10,
+  perDay: 100,            // all visitors together: protects the inbox and the email quota
+};
+
+function sgReply(ok, error, status) {
+  return new Response(JSON.stringify(ok ? { ok: true } : { ok: false, error }), {
+    status: status || (ok ? 200 : 400),
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+async function sha256(text) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+async function bump(env, key, ttl) {
+  const n = Number((await env.HISTORY.get(key)) || 0) + 1;
+  await env.HISTORY.put(key, String(n), { expirationTtl: ttl });
+  return n;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+async function suggest(request, env) {
+  if (request.method !== "POST") return sgReply(false, "Use the form on the About page.", 405);
+  const here = new URL(request.url).host;
+  const origin = request.headers.get("origin");
+  try { if (!origin || new URL(origin).host !== here) return sgReply(false, "Send it from the Beria website.", 403); }
+  catch { return sgReply(false, "Send it from the Beria website.", 403); }
+  if (!(request.headers.get("content-type") || "").includes("application/json")) return sgReply(false, "Bad request.", 415);
+  const raw = await request.text();
+  if (raw.length > 8000) return sgReply(false, "That's too long.", 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return sgReply(false, "Bad request."); }
+  if (!b || typeof b !== "object") return sgReply(false, "Bad request.");
+
+  // Honeypot: people never see this field. Pretend it worked so the bot moves on.
+  if (b.website) return sgReply(true);
+
+  const message = String(b.message || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
+  const name = String(b.name || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, SG.maxName);
+  const started = Number(b.startedAt);
+  const age = Date.now() - started;
+  if (!Number.isFinite(started) || age < SG.minSeconds * 1000) return sgReply(false, "That was quick! Take a few seconds and send it again.");
+  if (message.length < SG.minChars) return sgReply(false, `Write a little more (at least ${SG.minChars} characters).`);
+  if (message.length > SG.maxChars) return sgReply(false, `Keep it under ${SG.maxChars} characters.`);
+  if ((message.match(/https?:\/\/|www\.|\.(?:com|net|ru|xyz|top|io)\b/gi) || []).length > SG.maxLinks)
+    return sgReply(false, "Too many links. Describe your idea instead.");
+  if (/(.)\1{14,}/.test(message) || new Set(message.toLowerCase().replace(/\s/g, "")).size < 5)
+    return sgReply(false, "That doesn't look like a suggestion.");
+
+  // Turnstile (Cloudflare's bot check), once a widget's secret is set.
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (env.TURNSTILE_SECRET) {
+    const form = new FormData();
+    form.append("secret", env.TURNSTILE_SECRET);
+    form.append("response", String(b.token || ""));
+    form.append("remoteip", ip);
+    let v = null;
+    try { v = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form })).json(); } catch {}
+    if (!v || !v.success) return sgReply(false, "Couldn't confirm you're not a bot. Reload the page and try again.", 403);
+  }
+
+  if (!env.EMAIL || !env.SUGGEST_TO) return sgReply(false, "The suggestion box isn't switched on yet. Check back soon.", 503);
+  if (!env.HISTORY) return sgReply(false, "The suggestion box isn't available right now.", 503);
+
+  // Limits. The visitor key is a hash, so no IP address is stored.
+  const day = new Date().toISOString().slice(0, 10);
+  const slot = Math.floor(Date.now() / 600000);
+  const who = await sha256(ip + "|beria-suggest");
+  const dup = "sg:dup:" + (await sha256(message.toLowerCase().replace(/\s+/g, " ")));
+  const k10 = `sg:v10:${who}:${slot}`, kDay = `sg:vd:${who}:${day}`, kAll = `sg:all:${day}`;
+  const [n10, nDay, nAll, seen] = await Promise.all([k10, kDay, kAll, dup].map((k) => env.HISTORY.get(k)));
+  if (seen) return sgReply(false, "That suggestion was already sent. Thanks!", 409);
+  if (Number(n10 || 0) >= SG.perVisitor10Min) return sgReply(false, "You've sent a few already. Try again in a little while.", 429);
+  if (Number(nDay || 0) >= SG.perVisitorDay) return sgReply(false, "That's the limit for today. Thanks for all the ideas!", 429);
+  if (Number(nAll || 0) >= SG.perDay) return sgReply(false, "The suggestion box is full for today. Try again tomorrow.", 429);
+
+  const country = request.cf && request.cf.country ? request.cf.country : "?";
+  const when = new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const from = name || "Anonymous";
+  try {
+    await env.EMAIL.send({
+      from: SUGGEST_FROM,
+      to: env.SUGGEST_TO,
+      subject: `Beria suggestion from ${from}`.slice(0, 120),
+      text: `${message}\n\n-- \nFrom: ${from}\nSent: ${when} (country: ${country})\nVia the suggestion box on beria.shroudberry.com`,
+      html: `<p style="white-space:pre-wrap;font:15px/1.5 sans-serif">${escapeHtml(message)}</p>` +
+        `<hr><p style="color:#666;font:13px sans-serif">From: <b>${escapeHtml(from)}</b><br>Sent: ${when} (country: ${escapeHtml(country)})<br>Via the suggestion box on beria.shroudberry.com</p>`,
+    });
+  } catch (err) {
+    console.error("suggestion not sent", err && err.code, err && err.message);
+    if (err && (err.code === "E_RATE_LIMIT_EXCEEDED" || err.code === "E_DAILY_LIMIT_EXCEEDED"))
+      return sgReply(false, "The suggestion box is busy. Try again later.", 429);
+    return sgReply(false, "Couldn't send that right now. Try again later.", 502);
+  }
+  await Promise.all([bump(env, k10, 900), bump(env, kDay, 90000), bump(env, kAll, 90000),
+    env.HISTORY.put(dup, "1", { expirationTtl: 86400 })]);
+  return sgReply(true);
 }
