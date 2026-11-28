@@ -217,9 +217,9 @@ nav a.tab[aria-current="page"]::after{transform:scaleX(1);opacity:1;box-shadow:0
 .panes{position:absolute;z-index:9;top:clamp(4.25rem,7vh,5.5rem);bottom:var(--pb,14rem);
   left:clamp(1rem,3vw,2.75rem);right:clamp(1rem,3vw,2.75rem);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .pane{pointer-events:auto;position:relative;width:100%;max-width:45rem;max-height:100%;overflow:auto;overscroll-behavior:contain;
-  padding:clamp(1.4rem,2.6vw,2.25rem);border-radius:1.4rem;background:rgba(6,10,20,.74);border:1px solid rgba(236,231,214,.13);
+  padding:clamp(1.4rem,2.6vw,2.25rem);border-radius:1.4rem;background:rgba(6,10,20,.5);border:1px solid rgba(236,231,214,.13);
   box-shadow:0 40px 90px -25px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06);
-  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);scrollbar-width:thin;scrollbar-color:rgba(236,231,214,.2) transparent}
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);scrollbar-width:thin;scrollbar-color:rgba(236,231,214,.2) transparent}
 .pane[hidden]{display:none}
 .pane::before{content:"";position:absolute;left:10%;right:10%;top:-1px;height:1px;background:linear-gradient(90deg,rgba(240,145,58,0),rgba(255,180,110,.7),rgba(240,145,58,0))}
 @media (prefers-reduced-motion:no-preference){.pane:not([hidden]){animation:panein .55s cubic-bezier(.16,1,.3,1) both}}
@@ -241,18 +241,35 @@ body:not([data-view="home"]) .banner h1{opacity:.16}
   .panes{top:4.25rem;left:.6rem;right:.6rem}
   .pane{border-radius:1.2rem}
 }
-/* Desktop: panels open with the same margin (--m) at the top, left and right, and the same margin again above the
-   top edge of the Join the server button (--bb, measured in layoutPanes), so they never touch it. Map and About fill that area. While a
-   panel is open the two lines above the button step aside. The name fills the space under the panels (--bb + --m),
-   lined up with their left edge. */
+/* The description fades away while any panel is open (the Join panel takes its place on desktop). */
+.hero-desc{transition:opacity .45s var(--ease),visibility .45s}
+body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
+/* Desktop: one gap (--m) everywhere. "Beria" sits --m from the left and bottom edges (its letters, not its box: --bd).
+   Navigation panels fill the area --m from the top and left, --m above the top of "Beria" (--bt) and --m left of the
+   column on the right (--sr). That column is as wide as the button row, --m from the right and bottom edges, with the
+   description --m above the Join button; the Join panel opens in the description's place. Measured in layoutPanes. */
 @media (min-width:64.0625rem){
   .banner{--m:clamp(4.25rem,7vh,5.5rem)}
-  .panes{top:var(--m);left:var(--m);right:var(--m);bottom:calc(var(--bb,9rem) + var(--m));justify-content:flex-start;align-items:flex-start}
+  .banner .wrap{grid-template-columns:minmax(0,1fr) auto;padding-right:var(--m);padding-bottom:var(--m)}
+  .hero-desc{width:0;min-width:100%}
+  .hero-desc p.tag{text-wrap:balance}
+  .hero-side .hero-cta{margin-top:var(--m)}
+  .panes{top:var(--m);left:var(--m);right:var(--sr,30rem);bottom:var(--bt,15rem);justify-content:flex-start;align-items:flex-start}
   .pane-wide,#p-about{max-width:none}
   #p-about{height:100%}
-  body:not([data-view="home"]) .hero-side .kicker-side,body:not([data-view="home"]) .hero-side p.tag{display:none}
-  .banner h1{position:absolute;left:var(--m);bottom:0;height:calc(var(--bb,9rem) + var(--m));display:flex;align-items:center;
-    font-size:calc((var(--bb,9rem) + var(--m)) * .8);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
+  body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bb,9rem) + var(--m));
+    justify-content:flex-end;align-items:flex-end}
+  /* The Join panel is as narrow as the button row: tighter insides, the address on one line */
+  #p-join{padding:1.35rem}
+  #p-join .join{padding:.8rem}
+  #p-join .field{padding:.7rem .8rem}
+  #p-join .field code{font-size:1.05rem;white-space:nowrap;word-break:normal}
+  #p-join h2{font-size:clamp(1.6rem,2.4vw,2.1rem)}
+  #p-join .sub{font-size:.95rem;margin-bottom:.9rem}
+  #p-join .join{gap:.5rem}
+  #p-join .pane-foot{margin-top:.9rem;padding-top:.8rem;font-size:.92rem}
+  .banner h1{position:absolute;left:var(--m);bottom:calc(var(--m) - var(--bd,0px));
+    font-size:calc(var(--m) * 2.55);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
   body:not([data-view="home"]) .banner h1{opacity:1}
 }
 /* Actions inside panels: the same moonlit pill as Join the server */
@@ -513,8 +530,10 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
     <p class="kicker">An Enshrouded dedicated server</p>
     <h1 id="srvname">Beria</h1>
     <div class="hero-side">
-      <p class="kicker kicker-side">Enshrouded dedicated server</p>
-      <p class="tag">Personal build plot, Town portal, Automated crafting and more to come</p>
+      <div class="hero-desc">
+        <p class="kicker kicker-side">Enshrouded dedicated server</p>
+        <p class="tag">Personal build plot, Town portal, Automated crafting and more to come</p>
+      </div>
       <div class="hero-cta">
         <a class="pill" href="#join" id="jump">Join the server<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
         <a class="textlink" href="#downloads">Downloads</a>
@@ -719,11 +738,26 @@ $("banner").addEventListener("scroll", function(){ this.scrollTop = 0; this.scro
 function layoutPanes(){
   var b = $("banner").getBoundingClientRect(), side = document.querySelector(".hero-side").getBoundingClientRect();
   $("main").style.setProperty("--pb", Math.max(0, Math.round(b.bottom - side.top + 14)) + "px");
-  // Desktop bottom band: from the top edge of the Join the server button down to the bottom of the banner.
-  // Measured from layout offsets, not the screen, so the button's slide-in animation doesn't skew it.
-  var bn = $("banner"), y = 0, el = $("jump");
-  while (el && el !== bn) { y += el.offsetTop; el = el.offsetParent; }
-  bn.style.setProperty("--bb", Math.max(0, Math.round(bn.offsetHeight - y)) + "px");
+  // Desktop layout (see the CSS): measured from layout offsets, not the screen, so slide-in animations don't skew it.
+  var bn = $("banner");
+  function within(n){ var x = 0, y = 0; while (n && n !== bn) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {x: x, y: y}; }
+  var jump = within($("jump")), sd = document.querySelector(".hero-side"), sp = within(sd);
+  bn.style.setProperty("--bb", Math.max(0, Math.round(bn.offsetHeight - jump.y)) + "px");   // banner bottom to the Join button's top
+  var h1 = $("srvname"), cs = getComputedStyle(h1), g = parseFloat(cs.left);
+  if (cs.position === "absolute" && g > 0) {
+    // Where the letters of "Beria" sit inside its box, from the font's metrics
+    var fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs, A = .92 * fs, D = .29 * fs, ink = .7 * fs;
+    try {
+      var c = document.createElement("canvas").getContext("2d"); c.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+      var mt = c.measureText(CONFIG.name);
+      if (mt.fontBoundingBoxAscent) { A = mt.fontBoundingBoxAscent; D = mt.fontBoundingBoxDescent; }
+      if (mt.actualBoundingBoxAscent) ink = mt.actualBoundingBoxAscent;
+    } catch (e) {}
+    bn.style.setProperty("--bd", (D + (lh - A - D) / 2).toFixed(1) + "px");          // baseline above the box's bottom
+    bn.style.setProperty("--bt", Math.round(g + ink + g) + "px");                    // panels end one gap above the letters
+    bn.style.setProperty("--sr", Math.round(bn.offsetWidth - sp.x + g) + "px");      // and one gap left of the right column
+    bn.style.setProperty("--sw", Math.round(sd.offsetWidth) + "px");                 // the Join panel takes the column's place
+  }
 }
 window.addEventListener("resize", layoutPanes);
 if (window.ResizeObserver) new ResizeObserver(layoutPanes).observe(document.querySelector(".hero-side"));
