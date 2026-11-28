@@ -279,12 +279,9 @@ body:not([data-view="home"]) .banner h1{opacity:.16}
 .pane .mod span{font-size:.88rem;line-height:1.45}
 .about-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:1.5rem 2.25rem}
 @media (max-width:40rem){.about-cols{grid-template-columns:1fr}.shots{grid-template-columns:1fr 1fr}}
-.pane ul.rules{grid-template-columns:1fr;gap:.45rem;font-size:.97rem}
 .pane .about-cols h3{margin:0 0 .6rem}
 #p-about{padding-top:1.5rem;padding-bottom:1.5rem}
 #p-about .sub{margin-bottom:1rem}
-#p-about ul.rules{gap:.35rem}
-#p-about ul.rules li{padding-top:0;padding-bottom:0}
 .pane .disclaimer{margin-top:1.1rem;padding-top:.8rem}
 .pane .playing{margin-bottom:.9rem}
 .disclaimer{margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--faint);font-size:.85rem}
@@ -426,10 +423,23 @@ button.lit::before{filter:drop-shadow(0 0 7px rgba(255,190,110,1))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ============ About ============ */
-ul.rules{margin:0;padding:0;list-style:none;display:grid;gap:.8rem 2.5rem;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
-ul.rules li{padding:.15rem 0 .15rem 1.9rem;position:relative}
-ul.rules li::before{content:"";position:absolute;left:0;top:.5em;width:.75rem;height:.75rem;transform:rotate(45deg);
-  border:1px solid var(--ember);background:rgba(240,145,58,.18);box-shadow:0 0 10px -1px var(--ember-glow)}
+/* Suggestion box (About) */
+.sb-sub{margin:-.2rem 0 .9rem;color:var(--muted);font-size:.95rem}
+.suggest{display:grid;gap:.8rem}
+.sb-f{display:grid;gap:.35rem;font-size:.85rem;color:var(--faint)}
+.sb-f small{color:var(--faint);font-weight:400}
+.sb-f input,.sb-f textarea{width:100%;box-sizing:border-box;font:400 1rem/1.45 var(--sans);color:var(--ink);padding:.7rem .85rem;border-radius:10px;
+  border:1px solid var(--line-2);background:rgba(9,14,28,.55);resize:vertical}
+.sb-f textarea{min-height:7.5rem}
+.sb-f input:focus-visible,.sb-f textarea:focus-visible{outline:2px solid var(--ember-hi);outline-offset:1px}
+.sb-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.sb-ts:empty{display:none}
+.sb-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.sb-count{font-size:.82rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.sb-count.over{color:var(--ember-hi)}
+.act:disabled{opacity:.6;cursor:progress}
+.sb-msg{min-height:1.4em;margin:0}
+.sb-msg.ok{color:#9fd7a8}.sb-msg.err{color:var(--ember-hi)}
 .about h3{margin-top:2.5rem}
 
 /* ============ Live map ============ */
@@ -595,14 +605,18 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
       <p class="sub">A public Enshrouded dedicated server running Kiln. Anyone can join, and your base stays yours: claim your flame altar and only you and the friends you add can build there or open its chests.</p>
       <div class="about-cols">
         <div>
-          <h3>Rules</h3>
-          <ul class="rules">
-            <li>Be respectful in chat and in voice.</li>
-            <li>Don’t grief or destroy other players’ builds.</li>
-            <li>Ask before building close to someone else’s base.</li>
-            <li>One claimed base each: type <b>/claim</b> at your flame altar, and <b>/claim add &lt;name&gt;</b> to let friends build with you.</li>
-            <li>Report bugs and crashes instead of exploiting them.</li>
-          </ul>
+          <h3>Suggestion box</h3>
+          <p class="sb-sub">Ideas for mods, events or the server? Tell us. Suggestions go straight to the admins.</p>
+          <form class="suggest" id="suggest" novalidate>
+            <label class="sb-f"><span>Name <small>(optional)</small></span>
+              <input name="name" maxlength="40" autocomplete="nickname" spellcheck="false"></label>
+            <label class="sb-f"><span>Suggestion</span>
+              <textarea name="message" rows="5" maxlength="1000" required></textarea></label>
+            <div class="sb-hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <div class="sb-ts" id="sb-turnstile"></div>
+            <div class="sb-row"><span class="sb-count" id="sb-count">0 / 1000</span><button class="act" id="sb-send" type="submit">Send suggestion</button></div>
+            <p class="note sb-msg" id="sb-msg" role="status" aria-live="polite"></p>
+          </form>
         </div>
         <div>
           <div id="game" hidden>
@@ -625,6 +639,7 @@ var CONFIG = {
   address: "142.181.47.14:15641",   // Beria Public (friends keep using Beria at :15637)
   kilnUrl: "https://frostdev.io/kiln/download",     // link to the latest Kiln client build
   crucibleCode: "NWG8-SRMG",   // Crucible code for the mod pack
+  turnstileSiteKey: "",   // Cloudflare Turnstile site key for the suggestion box (empty = no challenge)
   // The live maps (Cloudflare Tunnel hostnames). Empty = "coming soon".
   maps: {
     public: "https://publicmap.shroudberry.com/",   // Beria Public (localhost:15658 on the server PC)
@@ -779,6 +794,49 @@ function openMap(){
     mapTimer = setTimeout(openMap, 30000);
   });
 }
+// Suggestion box (About). The Worker checks everything again (/api/suggest): honeypot, time on the form,
+// length and links, Turnstile when a key is set, and per-visitor and daily limits.
+(function(){
+  var form = $("suggest"); if (!form) return;
+  var msg = $("sb-msg"), send = $("sb-send"), count = $("sb-count"), area = form.elements.message;
+  var started = 0, tsToken = "", tsId = null, MAX = 1000, MIN = 10;
+  function say(text, kind){ msg.textContent = text; msg.className = "note sb-msg" + (kind ? " " + kind : ""); }
+  function start(){ if (!started) started = Date.now(); }
+  function counted(){ var n = area.value.trim().length; count.textContent = n + " / " + MAX; count.classList.toggle("over", n > MAX); }
+  form.addEventListener("focusin", function(){ start(); loadTurnstile(); });
+  area.addEventListener("input", counted);
+  function loadTurnstile(){
+    if (!CONFIG.turnstileSiteKey || window.turnstile || document.getElementById("ts-js")) return;
+    window.onTsLoad = function(){
+      tsId = window.turnstile.render("#sb-turnstile", { sitekey: CONFIG.turnstileSiteKey, theme: "dark", size: "flexible",
+        callback: function(t){ tsToken = t; }, "expired-callback": function(){ tsToken = ""; }, "error-callback": function(){ tsToken = ""; } });
+    };
+    var s = document.createElement("script"); s.id = "ts-js"; s.async = true; s.defer = true;
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTsLoad&render=explicit"; document.head.appendChild(s);
+  }
+  function cooling(){ try { return Number(localStorage.getItem("sbLast") || 0); } catch(e){ return 0; } }
+  form.addEventListener("submit", function(e){
+    e.preventDefault(); start();
+    var text = area.value.trim(), name = form.elements.name.value.trim();
+    if (text.length < MIN) { say("Write a little more (at least " + MIN + " characters).", "err"); area.focus(); return; }
+    if (text.length > MAX) { say("That's over " + MAX + " characters. Trim it a bit?", "err"); area.focus(); return; }
+    var wait = 60000 - (Date.now() - cooling());
+    if (wait > 0) { say("Thanks! You can send another one in " + Math.ceil(wait / 1000) + " s.", "err"); return; }
+    if (CONFIG.turnstileSiteKey && !tsToken) { say("One moment: confirming you're not a bot…", "err"); loadTurnstile(); return; }
+    send.disabled = true; say("Sending…");
+    fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: name, message: text, website: form.elements.website.value, startedAt: started, token: tsToken }) })
+      .then(function(r){ return r.json().catch(function(){ return { ok: false, error: "Something went wrong. Try again later." }; }); })
+      .then(function(d){
+        if (d && d.ok) {
+          try { localStorage.setItem("sbLast", String(Date.now())); } catch(e){}
+          form.reset(); counted(); started = Date.now(); say("Thanks! Your suggestion was sent to the admins.", "ok");
+        } else say((d && d.error) || "Couldn't send that. Try again later.", "err");
+      })
+      .catch(function(){ say("Couldn't reach the server. Try again later.", "err"); })
+      .then(function(){ send.disabled = false; tsToken = ""; if (tsId !== null && window.turnstile) window.turnstile.reset(tsId); });
+  });
+})();
 window.addEventListener("hashchange", route);
 route();
 setTimeout(function(){ document.querySelector(".banner").classList.remove("still"); }, 50);
