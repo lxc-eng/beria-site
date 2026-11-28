@@ -22,17 +22,14 @@
     "crons": ["*/5 * * * *"]
   },
   "observability": { "enabled": true },
-  // The About page's suggestion box mails the admins. Locked to one sender and one recipient,
-  // so this Worker can never email anyone else. shroudberry.com must be onboarded to Email Sending
-  // and the recipient verified (Cloudflare dashboard: Email Service).
+  // The About page's suggestion box mails the admins. The sender is locked here; the recipient is the
+  // SUGGEST_TO secret (kept out of this public repo) and must be a verified address on the account.
+  // shroudberry.com must be onboarded to Email Sending (Cloudflare dashboard: Email Service).
   "send_email": [
-    {
-      "name": "EMAIL",
-      "allowed_sender_addresses": ["suggestions@shroudberry.com"],
-      "allowed_destination_addresses": ["cloudzgodz@gmail.com"]
-    }
+    { "name": "EMAIL", "allowed_sender_addresses": ["suggestions@shroudberry.com"] }
   ]
   // Secrets (set in the Cloudflare dashboard or with `wrangler secret put`, never in this file):
   //   STEAM_API_KEY     Steam Web API key (player count)
+  //   SUGGEST_TO        the admins' email address for the suggestion box
   //   TURNSTILE_SECRET  Turnstile secret for the suggestion box (optional; its site key goes in CONFIG in index.html)
 }

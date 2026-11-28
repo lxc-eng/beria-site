@@ -13,7 +13,7 @@
 //
 //   POST /api/suggest  { name, message, website, startedAt, token }  ->  { ok } or { ok: false, error }
 // The About page's suggestion box. Mails the suggestion to the admins through
-// the EMAIL binding (send_email, locked to that one address in wrangler.jsonc).
+// the EMAIL binding to the SUGGEST_TO secret (a verified address; not in this public repo).
 // Anti-spam: same-origin JSON only, size cap, honeypot field, minimum time on
 // the form, length/link/repeat checks, Turnstile when TURNSTILE_SECRET is set,
 // duplicate check, and per-visitor and daily limits kept in HISTORY under "sg:".
@@ -243,7 +243,6 @@ async function officialNews() {
 
 // ---------- suggestion box ----------
 
-const SUGGEST_TO = "cloudzgodz@gmail.com";
 const SUGGEST_FROM = { email: "suggestions@shroudberry.com", name: "Beria suggestion box" };
 const SG = {
   minChars: 10, maxChars: 1000, maxName: 40, maxLinks: 1,
@@ -315,7 +314,7 @@ async function suggest(request, env) {
     if (!v || !v.success) return sgReply(false, "Couldn't confirm you're not a bot. Reload the page and try again.", 403);
   }
 
-  if (!env.EMAIL) return sgReply(false, "The suggestion box isn't switched on yet. Check back soon.", 503);
+  if (!env.EMAIL || !env.SUGGEST_TO) return sgReply(false, "The suggestion box isn't switched on yet. Check back soon.", 503);
   if (!env.HISTORY) return sgReply(false, "The suggestion box isn't available right now.", 503);
 
   // Limits. The visitor key is a hash, so no IP address is stored.
@@ -336,7 +335,7 @@ async function suggest(request, env) {
   try {
     await env.EMAIL.send({
       from: SUGGEST_FROM,
-      to: SUGGEST_TO,
+      to: env.SUGGEST_TO,
       subject: `Beria suggestion from ${from}`.slice(0, 120),
       text: `${message}\n\n-- \nFrom: ${from}\nSent: ${when} (country: ${country})\nVia the suggestion box on beria.shroudberry.com`,
       html: `<p style="white-space:pre-wrap;font:15px/1.5 sans-serif">${escapeHtml(message)}</p>` +
