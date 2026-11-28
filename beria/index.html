@@ -257,8 +257,17 @@ body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
   .panes{top:var(--m);left:var(--m);right:var(--sr,30rem);bottom:var(--bt,15rem);justify-content:flex-start;align-items:flex-start}
   .pane-wide,#p-about{max-width:none}
   #p-about{height:100%}
-  body[data-view="join"] .panes{left:auto;right:var(--m);width:max(var(--sw,20rem),26rem);bottom:calc(var(--bb,9rem) + var(--m));
+  body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bb,9rem) + var(--m));
     justify-content:flex-end;align-items:flex-end}
+  /* The Join panel is as narrow as the button row: tighter insides, the address on one line */
+  #p-join{padding:1.35rem}
+  #p-join .join{padding:.8rem}
+  #p-join .field{padding:.7rem .8rem}
+  #p-join .field code{font-size:1.05rem;white-space:nowrap;word-break:normal}
+  #p-join h2{font-size:clamp(1.6rem,2.4vw,2.1rem)}
+  #p-join .sub{font-size:.95rem;margin-bottom:.9rem}
+  #p-join .join{gap:.5rem}
+  #p-join .pane-foot{margin-top:.9rem;padding-top:.8rem;font-size:.92rem}
   .banner h1{position:absolute;left:var(--m);bottom:calc(var(--m) - var(--bd,0px));
     font-size:calc(var(--m) * 2.55);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
   body:not([data-view="home"]) .banner h1{opacity:1}
