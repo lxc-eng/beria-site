@@ -12,7 +12,7 @@
 // which powers "last seen online" and the 24-hour uptime bar.
 
 const SERVER_IP = "142.181.47.14";
-const SERVER_PORTS = [15636, 15637]; // game port and query port
+const SERVER_PORTS = [15640, 15641]; // Beria Public: game port and query port (Beria itself is 15636/15637)
 const ENSHROUDED_APPID = 1203620;
 const CACHE_SECONDS = 60;
 const KEEP_HOURS = 24;
