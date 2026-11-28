@@ -243,15 +243,16 @@ body:not([data-view="home"]) .banner h1{opacity:.16}
 }
 /* Desktop: panels open with the same margin (--m) at the top, left and right, and the same margin again above the
    top edge of the Join the server button (--bb, measured in layoutPanes), so they never touch it. Map and About fill that area. While a
-   panel is open the two lines above the button step aside. The name fills the bottom band, lined up with the panels. */
+   panel is open the two lines above the button step aside. The name fills the space under the panels (--bb + --m),
+   lined up with their left edge. */
 @media (min-width:64.0625rem){
   .banner{--m:clamp(4.25rem,7vh,5.5rem)}
   .panes{top:var(--m);left:var(--m);right:var(--m);bottom:calc(var(--bb,9rem) + var(--m));justify-content:flex-start;align-items:flex-start}
   .pane-wide,#p-about{max-width:none}
   #p-about{height:100%}
   body:not([data-view="home"]) .hero-side .kicker-side,body:not([data-view="home"]) .hero-side p.tag{display:none}
-  .banner h1{position:absolute;left:var(--m);bottom:0;height:var(--bb,9rem);display:flex;align-items:center;
-    font-size:calc(var(--bb,9rem) * .8);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
+  .banner h1{position:absolute;left:var(--m);bottom:0;height:calc(var(--bb,9rem) + var(--m));display:flex;align-items:center;
+    font-size:calc((var(--bb,9rem) + var(--m)) * .8);line-height:1;letter-spacing:-.04em;margin:0 0 0 -.05em}
   body:not([data-view="home"]) .banner h1{opacity:1}
 }
 /* Actions inside panels: the same moonlit pill as Join the server */
