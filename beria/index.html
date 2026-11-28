@@ -241,6 +241,19 @@ body:not([data-view="home"]) .banner h1{opacity:.16}
   .panes{top:4.25rem;left:.6rem;right:.6rem}
   .pane{border-radius:1.2rem}
 }
+/* Desktop: panels sit at the top left with the same margin (--m) above and to the left. The big ones (Map, About)
+   also keep --m below and stop short of the text on the right (--sr, measured in layoutPanes). The name sits in the
+   bottom margin, lined up with the panels' left edge. */
+@media (min-width:64.0625rem){
+  .banner{--m:clamp(4.25rem,7vh,5.5rem)}
+  .panes{top:var(--m);left:var(--m);right:var(--m);justify-content:flex-start;align-items:flex-start}
+  body[data-view="map"] .panes,body[data-view="about"] .panes{bottom:var(--m);right:var(--sr,30rem)}
+  .pane-wide,#p-about{max-width:none}
+  #p-about{height:100%}
+  .banner h1{position:absolute;left:var(--m);bottom:0;height:var(--m);display:flex;align-items:center;
+    font-size:calc(var(--m) * .95);line-height:1;letter-spacing:-.035em;margin:0 0 0 -.04em}
+  body:not([data-view="home"]) .banner h1{opacity:1}
+}
 /* Actions inside panels: the same moonlit pill as Join the server */
 .act{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.75rem 1.3rem;border-radius:999px;border:0;cursor:pointer;
   background:#ece7d6;color:#0b1020;font:600 .98rem/1 var(--sans);text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:background .25s,transform .15s}
@@ -705,6 +718,8 @@ $("banner").addEventListener("scroll", function(){ this.scrollTop = 0; this.scro
 function layoutPanes(){
   var b = $("banner").getBoundingClientRect(), side = document.querySelector(".hero-side").getBoundingClientRect();
   $("main").style.setProperty("--pb", Math.max(0, Math.round(b.bottom - side.top + 14)) + "px");
+  // How far the big panels (Map, About) stop from the right: clear of the text column plus a gap
+  $("main").style.setProperty("--sr", Math.max(0, Math.round(b.right - side.left + 32)) + "px");
 }
 window.addEventListener("resize", layoutPanes);
 if (window.ResizeObserver) new ResizeObserver(layoutPanes).observe(document.querySelector(".hero-side"));
