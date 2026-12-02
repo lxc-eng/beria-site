@@ -18,7 +18,7 @@
 // the form, length/link/repeat checks, Turnstile when TURNSTILE_SECRET is set,
 // duplicate check, and per-visitor and daily limits kept in HISTORY under "sg:".
 
-const SERVER_IP = "142.181.47.14";
+const SERVER_IP = "142.188.49.96";
 const SERVER_PORTS = [15640, 15641]; // Beria Public: game port and query port (Beria itself is 15636/15637)
 const ENSHROUDED_APPID = 1203620;
 const CACHE_SECONDS = 60;
