@@ -1,15 +1,17 @@
 // Beria site Worker.
 // Serves the static site from ./beria, plus one small API:
-//   GET /api/status  ->  { online, players, maxPlayers, name, checkedAt,
+//   GET /api/status?server=public|beria  ->  { server, online, players, maxPlayers, name, checkedAt,
 //                          lastSeenOnline, uptime24h, samples24h, history24h }
+// (no ?server = Beria Public, as before)
 //
-// It asks Steam whether the Beria server is listed. With a Steam Web API key
+// It asks Steam whether the server is listed. With a Steam Web API key
 // (secret STEAM_API_KEY) it also gets the player count; without one it can
 // still tell online from offline. Live results are cached for 60 seconds so
 // visitors never hit Steam directly.
 //
-// Every 5 minutes a scheduled check saves a sample to the HISTORY KV store,
-// which powers "last seen online" and the 24-hour uptime bar.
+// Every 5 minutes a scheduled check saves a sample per server to the HISTORY KV store
+// ("history" for Beria Public, "history:beria" for Beria), which powers "last seen online"
+// and the 24-hour uptime bar.
 //
 //   POST /api/suggest  { name, message, website, startedAt, token }  ->  { ok } or { ok: false, error }
 // The About page's suggestion box. Mails the suggestion to the admins through
@@ -19,7 +21,12 @@
 // duplicate check, and per-visitor and daily limits kept in HISTORY under "sg:".
 
 const SERVER_IP = "184.146.134.4";
-const SERVER_PORTS = [15640, 15641]; // Beria Public: game port and query port (Beria itself is 15636/15637)
+// Both servers run on the same PC. Ports: game port and query port.
+const SERVERS = {
+  public: { name: "Beria Public", ports: [15640, 15641], historyKey: "history" },
+  beria: { name: "Beria", ports: [15636, 15637], historyKey: "history:beria" },
+};
+const DEFAULT_SERVER = "public";
 const ENSHROUDED_APPID = 1203620;
 const CACHE_SECONDS = 60;
 const KEEP_HOURS = 24;
@@ -37,28 +44,32 @@ export default {
   // Cron trigger (see wrangler.jsonc): record one sample.
   async scheduled(event, env, ctx) {
     if (!env.HISTORY) return;
-    let live;
-    try { live = await lookup(env); } catch { return; } // Steam didn't answer; don't record a guess
-    ctx.waitUntil(record(env, live, event.scheduledTime || Date.now()));
+    let all;
+    try { all = await lookupAll(env); } catch { return; } // Steam didn't answer; don't record a guess
+    const now = event.scheduledTime || Date.now();
+    ctx.waitUntil(Promise.all(Object.keys(SERVERS).map((id) => record(env, id, all[id], now))));
   },
 };
 
 // ---------- live status ----------
 
 async function status(request, env, ctx) {
+  const asked = new URL(request.url).searchParams.get("server");
+  const id = SERVERS[asked] ? asked : DEFAULT_SERVER;
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/api/status", request.url).toString());
+  const cacheKey = new Request(new URL(`/api/status?server=${id}`, request.url).toString());
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
   let body;
   try {
-    body = await lookup(env);
+    body = (await lookupAll(env))[id];
   } catch (err) {
     body = { online: null, error: "Steam didn't answer" };
   }
+  body.server = id;
   body.checkedAt = new Date().toISOString();
-  try { Object.assign(body, await historySummary(env, body)); } catch { /* history is optional */ }
+  try { Object.assign(body, await historySummary(env, id, body)); } catch { /* history is optional */ }
 
   const res = new Response(JSON.stringify(body), {
     headers: {
@@ -70,15 +81,32 @@ async function status(request, env, ctx) {
   return res;
 }
 
-async function lookup(env) {
-  let body = env.STEAM_API_KEY ? await withKey(env.STEAM_API_KEY) : null;
-  // If the detailed lookup can't find Beria, double-check with the simple one
-  // so a lookup quirk never shows the server as offline when it's up.
-  if (!body || !body.online) {
-    const simple = await withoutKey();
-    if (!body || simple.online) body = simple;
+// Both servers at once: one Steam call covers the whole address.
+// If the detailed lookup can't find a server, double-check with the simple one
+// so a lookup quirk never shows a server as offline when it's up.
+async function lookupAll(env) {
+  let keyed = null;
+  if (env.STEAM_API_KEY) {
+    try { keyed = await listWithKey(env.STEAM_API_KEY); } catch { keyed = null; }
   }
-  return body;
+  let simple = null;
+  const out = {};
+  for (const [id, srv] of Object.entries(SERVERS)) {
+    const s = keyed ? pickServer(keyed, srv.ports) : null;
+    if (s) {
+      out[id] = {
+        online: true,
+        // Steam leaves out zero values, so a missing count means nobody is on
+        players: s.players ?? 0,
+        maxPlayers: s.max_players ?? null,
+        name: s.name ?? null,
+      };
+      continue;
+    }
+    if (!simple) simple = await listWithoutKey(); // throws if Steam doesn't answer
+    out[id] = { online: Boolean(pickServer(simple, srv.ports)), players: null, maxPlayers: null };
+  }
+  return out;
 }
 
 function portOf(addr) {
@@ -86,17 +114,14 @@ function portOf(addr) {
   return Number.isFinite(p) ? p : null;
 }
 
-function pickBeria(servers) {
+function pickServer(servers, ports) {
   if (!Array.isArray(servers) || servers.length === 0) return null;
-  return (
-    servers.find((s) => SERVER_PORTS.includes(s.gameport) || SERVER_PORTS.includes(portOf(s.addr))) ||
-    null
-  );
+  return servers.find((s) => ports.includes(s.gameport) || ports.includes(portOf(s.addr))) || null;
 }
 
 // Full details: name and player count. Needs a Steam Web API key.
-// Steam only lists Beria when the filter includes Enshrouded's app ID.
-async function withKey(key) {
+// Steam only lists the servers when the filter includes Enshrouded's app ID.
+async function listWithKey(key) {
   const api = new URL("https://api.steampowered.com/IGameServersService/GetServerList/v1/");
   api.searchParams.set("key", key);
   api.searchParams.set("filter", `\\appid\\${ENSHROUDED_APPID}\\gameaddr\\${SERVER_IP}`);
@@ -104,19 +129,11 @@ async function withKey(key) {
   const r = await fetch(api, { headers: { accept: "application/json" } });
   if (!r.ok) throw new Error(`Steam ${r.status}`);
   const data = await r.json();
-  const s = pickBeria(data?.response?.servers);
-  if (!s) return { online: false };
-  return {
-    online: true,
-    // Steam leaves out zero values, so a missing count means nobody is on
-    players: s.players ?? 0,
-    maxPlayers: s.max_players ?? null,
-    name: s.name ?? null,
-  };
+  return data?.response?.servers || [];
 }
 
 // Online/offline only. Works with no key.
-async function withoutKey() {
+async function listWithoutKey() {
   const api = new URL("https://api.steampowered.com/ISteamApps/GetServersAtAddress/v1/");
   api.searchParams.set("addr", SERVER_IP);
   api.searchParams.set("format", "json");
@@ -124,28 +141,28 @@ async function withoutKey() {
   if (!r.ok) throw new Error(`Steam ${r.status}`);
   const data = await r.json();
   if (!data?.response?.success) throw new Error("Steam lookup failed");
-  return { online: Boolean(pickBeria(data.response.servers)), players: null, maxPlayers: null };
+  return data.response.servers || [];
 }
 
 // ---------- history ----------
-// One KV value: { samples: [[timeMs, 1|0, players|null], ...], lastOnline: ISO string }
+// One KV value per server: { samples: [[timeMs, 1|0, players|null], ...], lastOnline: ISO string }
 
-async function readHistory(env) {
+async function readHistory(env, id) {
   if (!env.HISTORY) return null;
-  return (await env.HISTORY.get("history", "json")) || { samples: [], lastOnline: null };
+  return (await env.HISTORY.get(SERVERS[id].historyKey, "json")) || { samples: [], lastOnline: null };
 }
 
-async function record(env, live, now) {
-  const h = await readHistory(env);
+async function record(env, id, live, now) {
+  const h = await readHistory(env, id);
   const cutoff = now - KEEP_HOURS * 3600e3;
   h.samples = h.samples.filter((s) => s[0] >= cutoff);
   h.samples.push([now, live.online ? 1 : 0, live.players ?? null]);
   if (live.online) h.lastOnline = new Date(now).toISOString();
-  await env.HISTORY.put("history", JSON.stringify(h));
+  await env.HISTORY.put(SERVERS[id].historyKey, JSON.stringify(h));
 }
 
-async function historySummary(env, live) {
-  const h = await readHistory(env);
+async function historySummary(env, id, live) {
+  const h = await readHistory(env, id);
   if (!h) return {};
   const now = Date.now();
   const start = now - KEEP_HOURS * 3600e3;

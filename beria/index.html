@@ -89,6 +89,11 @@ b,strong{font-weight:600;color:#f3f6fb}
 .banner h1 .ch{display:inline-block}
 .banner p.tag{margin:0;max-width:30rem;font:400 clamp(1.02rem,1.5vw,1.2rem)/1.5 var(--sans);color:#dfe4ee;text-shadow:0 1px 12px rgba(0,0,0,.7)}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.4rem;margin-top:1.25rem}
+/* Server switch above the Join button: everything on Home and in Join and Map follows it */
+.srv-seg{display:flex;width:100%;max-width:24rem;box-sizing:border-box;margin-top:1.25rem;
+  background:rgba(9,14,28,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.srv-seg button{flex:1;white-space:nowrap}
+.srv-seg+.hero-cta{margin-top:.9rem}
 
 /* ---- Home: the open, full-screen layout (after the Prisma hero on 21st.dev) ---- */
 /* Back to front: valley, fog, the name, fog, the lit ruins, a wisp, embers, then the text */
@@ -137,8 +142,8 @@ b,strong{font-weight:600;color:#f3f6fb}
 /* One page-load moment: the name rises, letter by letter, out of the mist */
 @media (prefers-reduced-motion:no-preference){
   .banner h1 .ch{animation:pull 1s cubic-bezier(.16,1,.3,1) both}
-  .banner .kicker,.banner p.tag,.hero-cta,.statusrow{animation:rise 1.1s var(--ease) both}
-  .banner p.tag{animation-delay:.45s}.hero-cta{animation-delay:.6s}.statusrow{animation-delay:.75s}
+  .banner .kicker,.banner p.tag,.srv-seg,.hero-cta,.statusrow{animation:rise 1.1s var(--ease) both}
+  .banner p.tag{animation-delay:.45s}.srv-seg{animation-delay:.55s}.hero-cta{animation-delay:.6s}.statusrow{animation-delay:.75s}
   .vale-front .plx:nth-child(2){animation:fgin 1.6s cubic-bezier(.16,1,.3,1) both}
 }
 @keyframes pull{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
@@ -154,7 +159,7 @@ b,strong{font-weight:600;color:#f3f6fb}
 .banner .uptime[hidden]{display:none}
 .banner .uptime{position:relative;margin:0}
 .banner p.build #build-id{font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.uptime-label{color:#a9b6cf;font-weight:500}
+.uptime-label{color:#a9b6cf;font-weight:500;white-space:nowrap}
 /* Uptime timeline (ported from openstatus' Status Bar on 21st.dev): hover, tap or arrow through each 30-minute block */
 .bar{display:inline-grid;grid-template-columns:repeat(48,4px);gap:2px;height:1.05rem;padding:.2rem .25rem;margin:-.2rem .1rem -.2rem -.25rem;
   border-radius:5px;cursor:pointer;touch-action:pan-y;outline:none}
@@ -264,13 +269,16 @@ body:not([data-view="home"]) .hero-desc{opacity:0;visibility:hidden}
   body[data-view="join"] .banner h1{opacity:1}
   /* The status, uptime and build pills never widen the column: the uptime bar's blocks shrink to fit instead */
   .statusrow{width:0;min-width:100%}
-  .banner .uptime:not(.build){display:flex;box-sizing:border-box;max-width:100%}
+  .banner .uptime:not(.build){display:flex;box-sizing:border-box;width:100%;max-width:100%}
   .banner .uptime:not(.build) .bar{flex:1;min-width:0;grid-template-columns:repeat(48,minmax(0,1fr))}
   .hero-desc p.tag{text-wrap:balance}
   .hero-side .hero-cta{margin-top:var(--m)}
+  /* The switch takes the gap under the description; the Join button follows it closely */
+  .hero-side .srv-seg{margin-top:var(--m);max-width:none}
+  .hero-side .srv-seg+.hero-cta{margin-top:.9rem}
   .panes{top:var(--m);left:var(--m);right:var(--sr,30rem);bottom:var(--m);justify-content:flex-start;align-items:flex-start}
   .panes .pane{max-width:none;height:100%}   /* .panes raises it above .pane-l's 56rem cap further down */
-  body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bb,9rem) + var(--m));
+  body[data-view="join"] .panes{left:auto;right:var(--m);width:var(--sw,20rem);bottom:calc(var(--bs,var(--bb,9rem)) + var(--m));
     justify-content:flex-end;align-items:flex-end}
   /* The Join panel is as narrow as the button row: tighter insides, the address on one line */
   #p-join{padding:1.35rem}
@@ -549,6 +557,10 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
         </div>
         <p class="hero-name" id="heroname" aria-hidden="true">Beria</p>
       </div>
+      <div class="seg srv-seg" id="srvseg" role="group" aria-label="Server">
+        <button type="button" data-server="public" aria-pressed="true">Beria Public</button>
+        <button type="button" data-server="beria" aria-pressed="false">Beria</button>
+      </div>
       <div class="hero-cta">
         <a class="pill" href="#join" id="jump">Join the server<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
         <a class="textlink" href="#downloads">Downloads</a>
@@ -593,8 +605,8 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
       <div class="maphead">
         <h2 id="h-map" tabindex="-1">Map</h2>
         <div class="seg" role="group" aria-label="Map view">
-          <button type="button" data-mode="public" aria-pressed="true">Beria Public</button>
-          <button type="button" data-mode="beria" aria-pressed="false">Beria</button>
+          <button type="button" data-server="public" aria-pressed="true">Beria Public</button>
+          <button type="button" data-server="beria" aria-pressed="false">Beria</button>
         </div>
         <a class="textlink" id="mapfull" target="_blank" rel="noopener">Open full screen</a>
       </div>
@@ -684,14 +696,15 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
 // Edit these values to personalise the page.
 var CONFIG = {
   name: "Beria",
-  address: "184.146.134.4:15641",   // Beria Public (friends keep using Beria at :15637)
+  ip: "184.146.134.4",   // the servers' public address (changes now and then; also SERVER_IP in worker/index.js)
   kilnUrl: "https://frostdev.io/kiln/download",     // link to the latest Kiln client build
   crucibleCode: "NWG8-SRMG",   // Crucible code for the mod pack
   turnstileSiteKey: "0x4AAAAAAGXjJMDWGuHJy-M4",   // Cloudflare Turnstile site key for the suggestion box (public by design; empty = no challenge)
-  // The live maps (Cloudflare Tunnel hostnames). Empty = "coming soon".
-  maps: {
-    public: "https://publicmap.shroudberry.com/",   // Beria Public (localhost:15658 on the server PC)
-    beria: "https://map.shroudberry.com/"           // Beria (localhost:15638)
+  // The servers the switch above Join chooses between (the first is the default).
+  // port = query port (what Direct Connect needs); map = live map (Cloudflare Tunnel hostname; empty = "coming soon").
+  servers: {
+    public: {name: "Beria Public", port: 15641, map: "https://publicmap.shroudberry.com/"},   // map: localhost:15658 on the server PC
+    beria: {name: "Beria", port: 15637, map: "https://map.shroudberry.com/"}                  // map: localhost:15638
   },
   mods: [
     {n: "Kiln", url: "https://frostdev.io/kiln/download"},
@@ -709,7 +722,7 @@ document.title = CONFIG.name + " | Enshrouded Server";
     s.textContent = c; s.style.animationDelay = (.15 + i * .07) + "s"; t.appendChild(s); }); })();
 $("brandname").textContent = CONFIG.name;
 $("heroname").textContent = CONFIG.name;
-$("addr").textContent = CONFIG.address;
+function addressOf(id){ return CONFIG.ip + ":" + CONFIG.servers[id].port; }
 $("crucible").textContent = CONFIG.crucibleCode;
 document.querySelectorAll(".ccode").forEach(function(e){ e.textContent = CONFIG.crucibleCode; });
 function setLink(id, url){
@@ -759,6 +772,8 @@ function layoutPanes(){
   function within(n){ var x = 0, y = 0; while (n && n !== bn) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {x: x, y: y}; }
   var jump = within($("jump")), sd = document.querySelector(".hero-side"), sp = within(sd);
   bn.style.setProperty("--bb", Math.max(0, Math.round(bn.offsetHeight - jump.y)) + "px");   // banner bottom to the Join button's top
+  var seg = within($("srvseg"));
+  bn.style.setProperty("--bs", Math.max(0, Math.round(bn.offsetHeight - seg.y)) + "px");   // and to the server switch's top (the Join panel sits above it)
   var h1 = $("srvname"), cs = getComputedStyle(h1), g = parseFloat(cs.left);
   if (cs.position === "absolute" && g > 0) {
     // "Beria": letters one gap above the bottom edge, their top level with the top of the Join button.
@@ -818,13 +833,30 @@ document.addEventListener("click", function(e){
   if (e.target.closest(".pane, nav, .hero-side, .statusrow, a")) return;
   closePane();
 });
-// Map panel: Beria Public's live map or Beria's
-document.querySelectorAll("#p-map .seg button").forEach(function(b){
-  b.addEventListener("click", function(){
-    $("p-map").setAttribute("data-mode", b.getAttribute("data-mode"));
-    document.querySelectorAll("#p-map .seg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    openMap();
-  });
+// Server switch (above Join, and the same one on the Map panel): status, players, uptime, the Join panel and the
+// map all follow it. The choice is remembered on this device.
+var server = "public";
+try { var saved = localStorage.getItem("beriaServer"); if (CONFIG.servers[saved]) server = saved; } catch (e) {}
+function setServer(id){
+  if (!CONFIG.servers[id]) return;
+  var changed = id !== server; server = id;
+  try { localStorage.setItem("beriaServer", id); } catch (e) {}
+  document.body.setAttribute("data-server", id);
+  document.querySelectorAll("button[data-server]").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-server") === id ? "true" : "false"); });
+  var name = CONFIG.servers[id].name;
+  $("addr").textContent = addressOf(id);
+  $("h-join").textContent = "Join " + name;
+  $("copymsg").textContent = "No password needed to join";
+  $("p-map").setAttribute("data-mode", id);
+  if (document.body.getAttribute("data-view") === "map") openMap();
+  if (changed) {
+    if (typeof hideSlot === "function") hideSlot();
+    if (statusCache[id]) showStatus(statusCache[id]); else checking();
+    loadStatus();
+  }
+}
+document.querySelectorAll("button[data-server]").forEach(function(b){
+  b.addEventListener("click", function(){ setServer(b.getAttribute("data-server")); });
 });
 // Downloads: click a screenshot to see it full width, click again to shrink it
 document.querySelectorAll(".shots button").forEach(function(b){
@@ -865,7 +897,7 @@ function mapMessage(title, text){
 }
 function openMap(){
   var f = $("mapframe"), mode = $("p-map").getAttribute("data-mode") || "public";
-  var name = mode === "beria" ? "Beria" : "Beria Public", url = (CONFIG.maps || {})[mode] || "";
+  var srv = CONFIG.servers[mode] || CONFIG.servers.public, name = srv.name, url = srv.map || "";
   clearTimeout(mapTimer);
   if (!url) {
     f.hidden = true; f.removeAttribute("src");
@@ -932,7 +964,12 @@ window.addEventListener("hashchange", route);
 route();
 setTimeout(function(){ document.querySelector(".banner").classList.remove("still"); }, 50);
 
-// Live server status, from /api/status (asks Steam, cached for a minute)
+// Live server status, from /api/status?server=… (asks Steam, cached for a minute), one per server
+var statusCache = {};
+function checking(){
+  $("status").setAttribute("data-state","checking"); $("status-text").textContent = "Checking server…";
+  $("uptime").hidden = true;
+}
 function showStatus(d){
   window.lastStatus = d;
   var el = $("status"), t = $("status-text");
@@ -1172,10 +1209,14 @@ function showBuilds(b){
   el.hidden = false;
 }
 function loadStatus(){
-  fetch("/api/status", {cache:"no-store"})
+  var id = server;
+  fetch("/api/status?server=" + encodeURIComponent(id), {cache:"no-store"})
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(showStatus, function(){ showStatus(null); });
+    .then(function(d){ if (d) statusCache[id] = d; if (id === server) showStatus(d); },
+          function(){ if (id === server) showStatus(null); });
 }
+document.body.setAttribute("data-server", server);
+setServer(server);
 loadStatus();
 loadGame();
 setInterval(function(){ if (!document.hidden) loadStatus(); }, 60000);
@@ -1199,7 +1240,7 @@ $("copy").addEventListener("click", function(){
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
     msg.textContent = "Address selected. Press Ctrl+C to copy it.";
   }
-  try { navigator.clipboard.writeText(CONFIG.address).then(ok, fail); } catch(e){ fail(); }
+  try { navigator.clipboard.writeText(addressOf(server)).then(ok, fail); } catch(e){ fail(); }
 });
 </script>
 <script>
