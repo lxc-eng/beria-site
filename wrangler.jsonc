@@ -26,7 +26,11 @@
   // always shows the servers' current address (see FALLBACK_IP in worker/index.js).
   "vars": {
     "CF_ACCOUNT_ID": "f78e8bf9beb2545f696b6e596b835e67",
-    "TUNNEL_ID": "b7dd8b93-42f7-49f6-9542-a30d4bee106a"
+    "TUNNEL_ID": "b7dd8b93-42f7-49f6-9542-a30d4bee106a",
+    // A DNS-only hostname the Worker keeps pointed at the current IP, so players can save
+    // play.shroudberry.com:15637 instead of a number that changes
+    "ZONE_ID": "f2f6366cda0ca526e1376807e12f0af3",
+    "PLAY_HOST": "play.shroudberry.com"
   },
   // The About page's suggestion box mails the admins. The sender is locked here; the recipient is the
   // SUGGEST_TO secret (kept out of this public repo) and must be a verified address on the account.
@@ -39,4 +43,5 @@
   //   SUGGEST_TO        the admins' email address for the suggestion box
   //   TURNSTILE_SECRET  Turnstile secret for the suggestion box (optional; its site key goes in CONFIG in index.html)
   //   CF_API_TOKEN      Cloudflare API token with Account > Cloudflare Tunnel > Read (finds the current public IP)
+  //                    and Zone > DNS > Edit on shroudberry.com (keeps PLAY_HOST updated)
 }
