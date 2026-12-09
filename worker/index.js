@@ -187,14 +187,45 @@ async function refreshIp(env) {
   const saved = (await env.HISTORY.get(IP_KEY, "json")) || null;
   const now = new Date().toISOString();
   if (!found) return saved?.ip || FALLBACK_IP;
-  if (!saved || saved.ip !== found) {
-    console.log("public IP changed", saved?.ip || "(none)", "->", found);
-    await env.HISTORY.put(IP_KEY, JSON.stringify({ ip: found, since: now, checkedAt: now, previous: saved?.ip || null }));
-  } else if (Date.now() - Date.parse(saved.checkedAt || 0) > 3600e3) {
-    // Note the check about once an hour (KV writes are limited, so not every 5 minutes)
-    await env.HISTORY.put(IP_KEY, JSON.stringify({ ...saved, checkedAt: now }));
+  const changed = !saved || saved.ip !== found;
+  if (changed) console.log("public IP changed", saved?.ip || "(none)", "->", found);
+  const rec = changed ? { ip: found, since: now, checkedAt: now, previous: saved?.ip || null } : { ...saved };
+  let write = changed;
+
+  // Keep the hostname (PLAY_HOST, e.g. play.shroudberry.com) pointing at the current IP.
+  // Retried every 5 minutes until it works; the token needs Zone > DNS > Edit for this.
+  if (env.ZONE_ID && env.PLAY_HOST && rec.dnsIp !== found) {
+    try {
+      await updateDns(env, found);
+      console.log("DNS updated", env.PLAY_HOST, "->", found);
+      rec.dnsIp = found; rec.dnsError = null; write = true;
+    } catch (err) {
+      const msg = String((err && err.message) || err).slice(0, 200);
+      console.error("DNS update failed", msg);
+      if (rec.dnsError !== msg) { rec.dnsError = msg; write = true; }
+    }
   }
+
+  // Otherwise note the check about once an hour (KV writes are limited, so not every 5 minutes)
+  if (!write && Date.now() - Date.parse(saved.checkedAt || 0) > 3600e3) write = true;
+  if (write) { rec.checkedAt = now; await env.HISTORY.put(IP_KEY, JSON.stringify(rec)); }
   return found;
+}
+
+// Point the PLAY_HOST A record at ip (creates it if missing). DNS only, never proxied:
+// game traffic can't go through Cloudflare's proxy.
+async function updateDns(env, ip) {
+  const base = `https://api.cloudflare.com/client/v4/zones/${env.ZONE_ID}/dns_records`;
+  const headers = { authorization: `Bearer ${env.CF_API_TOKEN}`, "content-type": "application/json" };
+  const q = await fetch(`${base}?type=A&name=${encodeURIComponent(env.PLAY_HOST)}`, { headers });
+  if (!q.ok) throw new Error(`DNS lookup ${q.status}`);
+  const rec = (await q.json())?.result?.[0];
+  if (rec && rec.content === ip) return;
+  const body = JSON.stringify({ type: "A", name: env.PLAY_HOST, content: ip, ttl: 60, proxied: false });
+  const r = rec
+    ? await fetch(`${base}/${rec.id}`, { method: "PATCH", headers, body })
+    : await fetch(base, { method: "POST", headers, body });
+  if (!r.ok) throw new Error(`DNS update ${r.status}`);
 }
 
 // ---------- history ----------
