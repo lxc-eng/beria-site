@@ -696,7 +696,7 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
 // Edit these values to personalise the page.
 var CONFIG = {
   name: "Beria",
-  ip: "184.146.134.4",   // the servers' public address (changes now and then; also SERVER_IP in worker/index.js)
+  ip: "142.180.200.210", // shown until /api/status answers; the Worker finds the current public address by itself
   kilnUrl: "https://frostdev.io/kiln/download",     // link to the latest Kiln client build
   crucibleCode: "NWG8-SRMG",   // Crucible code for the mod pack
   turnstileSiteKey: "0x4AAAAAAGXjJMDWGuHJy-M4",   // Cloudflare Turnstile site key for the suggestion box (public by design; empty = no challenge)
@@ -1212,7 +1212,13 @@ function loadStatus(){
   var id = server;
   fetch("/api/status?server=" + encodeURIComponent(id), {cache:"no-store"})
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(d){ if (d) statusCache[id] = d; if (id === server) showStatus(d); },
+    .then(function(d){
+            if (d) statusCache[id] = d;
+            // The Worker knows the servers' current public address; use it for Join and Copy address
+            if (d && typeof d.ip === "string" && /^\d{1,3}(\.\d{1,3}){3}$/.test(d.ip) && d.ip !== CONFIG.ip) {
+              CONFIG.ip = d.ip; $("addr").textContent = addressOf(server);
+            }
+            if (id === server) showStatus(d); },
           function(){ if (id === server) showStatus(null); });
 }
 document.body.setAttribute("data-server", server);
