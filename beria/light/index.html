@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Light</title>
+<meta name="description" content="A one-button flashlight: tap to turn your phone's LED on and off.">
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Light">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png" type="image/png">
+<style>
+:root{--bg:#0b0c10;--ink:#eef0f4;--dim:#8a8f9c;--glow:#ffd76a;--ring:#23262f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .35s}
+body.on{background:radial-gradient(circle at 50% 45%,#3a3115 0,#15130c 55%,var(--bg) 100%)}
+h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.01em}
+#btn{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ring);cursor:pointer;
+  background:radial-gradient(circle at 50% 35%,#2a2d36,#15171d);color:var(--dim);
+  display:grid;place-items:center;box-shadow:0 12px 40px #0008,inset 0 2px 0 #ffffff14;transition:all .25s}
+#btn svg{width:42%;height:42%}
+#btn:focus-visible{outline:3px solid var(--glow);outline-offset:6px}
+#btn:active{transform:scale(.97)}
+body.on #btn{border-color:var(--glow);color:#3b2b00;background:radial-gradient(circle at 50% 35%,#fff3c4,var(--glow));
+  box-shadow:0 0 60px #ffd76a99,0 0 140px #ffd76a44}
+#msg{min-height:3em;max-width:30ch;text-align:center;color:var(--dim);margin:0}
+#screen{position:fixed;inset:0;background:#fff;display:none;z-index:5;cursor:pointer}
+#screen p{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));width:100%;text-align:center;color:#777;margin:0}
+body.screen #screen{display:block}
+.alt{background:none;border:1px solid var(--ring);color:var(--dim);font:inherit;font-size:15px;padding:10px 18px;border-radius:999px;min-height:44px;cursor:pointer}
+.alt:focus-visible{outline:2px solid var(--glow)}
+video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Light</h1>
+<button id="btn" aria-pressed="false" aria-label="Flashlight off. Tap to turn on.">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M19.1 4.9 17 7M9 18h6M10 22h4M12 8a5 5 0 0 0-3 9h6a5 5 0 0 0-3-9z"/></svg>
+</button>
+<p id="msg" role="status">Tap to turn on your flashlight.</p>
+<button class="alt" id="useScreen" type="button">Use screen as light</button>
+<div id="screen" role="button" aria-label="Screen light on. Tap to turn off."><p>Tap anywhere to turn off</p></div>
+<video id="v" playsinline muted></video>
+<script>
+{
+  const btn = document.getElementById('btn');
+  const msg = document.getElementById('msg');
+  const video = document.getElementById('v');
+  const screenEl = document.getElementById('screen');
+  let track = null, on = false, busy = false;
+
+  const say = t => { msg.textContent = t; };
+  const show = state => {
+    on = state;
+    document.body.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.setAttribute('aria-label', on ? 'Flashlight on. Tap to turn off.' : 'Flashlight off. Tap to turn on.');
+    say(on ? 'On. Tap to turn off.' : 'Off. Tap to turn on.');
+  };
+
+  async function getTrack() {
+    if (track && track.readyState === 'live') return track;
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('nocam');
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    track = stream.getVideoTracks()[0];
+    return track;
+  }
+
+  function release() {
+    if (track) { track.stop(); track = null; }
+    video.srcObject = null;
+  }
+
+  async function setTorch(want) {
+    const t = await getTrack();
+    // iOS Safari reports torch support unreliably, so just try it.
+    await t.applyConstraints({ advanced: [{ torch: want }] });
+  }
+
+  async function toggle() {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!on) {
+        say('Turning on…');
+        await setTorch(true);
+        show(true);
+      } else {
+        try { await setTorch(false); } catch (e) {}
+        release(); // stopping the camera also makes sure the LED goes off
+        show(false);
+      }
+    } catch (e) {
+      release();
+      show(false);
+      if (e.name === 'NotAllowedError') say('Camera access was blocked. Allow it in Settings › Safari › Camera, then tap again.');
+      else if (e.message === 'nocam' || e.name === 'NotFoundError') say('This browser can’t reach the camera. Open this page in Safari.');
+      else say('This phone’s browser won’t switch the LED on. Use the screen light below instead.');
+    } finally { busy = false; }
+  }
+
+  btn.addEventListener('click', toggle);
+
+  document.getElementById('useScreen').addEventListener('click', async () => {
+    if (on) { try { await setTorch(false); } catch (e) {} release(); show(false); }
+    document.body.classList.add('screen');
+    try { await document.documentElement.requestFullscreen?.(); } catch (e) {}
+  });
+  screenEl.addEventListener('click', () => {
+    document.body.classList.remove('screen');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    say('Tap to turn on your flashlight.');
+  });
+
+  // iOS turns the camera off when the app is backgrounded; keep our state honest.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && on) { release(); show(false); }
+  });
+}
+</script>
+</body>
+</html>
