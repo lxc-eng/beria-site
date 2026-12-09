@@ -22,6 +22,12 @@
     "crons": ["*/5 * * * *"]
   },
   "observability": { "enabled": true },
+  // The server PC's Cloudflare tunnel. The Worker reads which public IP it connects from, so the site
+  // always shows the servers' current address (see FALLBACK_IP in worker/index.js).
+  "vars": {
+    "CF_ACCOUNT_ID": "f78e8bf9beb2545f696b6e596b835e67",
+    "TUNNEL_ID": "b7dd8b93-42f7-49f6-9542-a30d4bee106a"
+  },
   // The About page's suggestion box mails the admins. The sender is locked here; the recipient is the
   // SUGGEST_TO secret (kept out of this public repo) and must be a verified address on the account.
   // shroudberry.com must be onboarded to Email Sending (Cloudflare dashboard: Email Service).
@@ -32,4 +38,5 @@
   //   STEAM_API_KEY     Steam Web API key (player count)
   //   SUGGEST_TO        the admins' email address for the suggestion box
   //   TURNSTILE_SECRET  Turnstile secret for the suggestion box (optional; its site key goes in CONFIG in index.html)
+  //   CF_API_TOKEN      Cloudflare API token with Account > Cloudflare Tunnel > Read (finds the current public IP)
 }

@@ -1,6 +1,6 @@
 // Beria site Worker.
 // Serves the static site from ./beria, plus one small API:
-//   GET /api/status?server=public|beria  ->  { server, online, players, maxPlayers, name, checkedAt,
+//   GET /api/status?server=public|beria  ->  { server, ip, address, online, players, maxPlayers, name, checkedAt,
 //                          lastSeenOnline, uptime24h, samples24h, history24h }
 // (no ?server = Beria Public, as before)
 //
@@ -20,7 +20,13 @@
 // the form, length/link/repeat checks, Turnstile when TURNSTILE_SECRET is set,
 // duplicate check, and per-visitor and daily limits kept in HISTORY under "sg:".
 
-const SERVER_IP = "184.146.134.4";
+// The servers' public address. Home internet (Bell) changes it now and then, so the Worker finds it
+// by itself: every 5 minutes it asks Cloudflare which address the server PC's tunnel (cloudflared)
+// connects from, and saves it in HISTORY under "ip". Needs the CF_API_TOKEN secret (an API token
+// with Account > Cloudflare Tunnel > Read) plus CF_ACCOUNT_ID and TUNNEL_ID in wrangler.jsonc.
+// FALLBACK_IP is only used until the first check has run, or if the token is missing.
+const FALLBACK_IP = "142.180.200.210";
+const IP_KEY = "ip";
 // Both servers run on the same PC. Ports: game port and query port.
 const SERVERS = {
   public: { name: "Beria Public", ports: [15640, 15641], historyKey: "history" },
@@ -44,8 +50,10 @@ export default {
   // Cron trigger (see wrangler.jsonc): record one sample.
   async scheduled(event, env, ctx) {
     if (!env.HISTORY) return;
+    let ip;
+    try { ip = await refreshIp(env); } catch (err) { console.error("ip check failed", err && err.message); }
     let all;
-    try { all = await lookupAll(env); } catch { return; } // Steam didn't answer; don't record a guess
+    try { all = await lookupAll(env, ip); } catch { return; } // Steam didn't answer; don't record a guess
     const now = event.scheduledTime || Date.now();
     ctx.waitUntil(Promise.all(Object.keys(SERVERS).map((id) => record(env, id, all[id], now))));
   },
@@ -61,13 +69,16 @@ async function status(request, env, ctx) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
+  const ip = await currentIp(env);
   let body;
   try {
-    body = (await lookupAll(env))[id];
+    body = (await lookupAll(env, ip))[id];
   } catch (err) {
     body = { online: null, error: "Steam didn't answer" };
   }
   body.server = id;
+  body.ip = ip;
+  body.address = `${ip}:${SERVERS[id].ports[1]}`;
   body.checkedAt = new Date().toISOString();
   try { Object.assign(body, await historySummary(env, id, body)); } catch { /* history is optional */ }
 
@@ -84,10 +95,11 @@ async function status(request, env, ctx) {
 // Both servers at once: one Steam call covers the whole address.
 // If the detailed lookup can't find a server, double-check with the simple one
 // so a lookup quirk never shows a server as offline when it's up.
-async function lookupAll(env) {
+async function lookupAll(env, ip) {
+  ip = ip || (await currentIp(env));
   let keyed = null;
   if (env.STEAM_API_KEY) {
-    try { keyed = await listWithKey(env.STEAM_API_KEY); } catch { keyed = null; }
+    try { keyed = await listWithKey(env.STEAM_API_KEY, ip); } catch { keyed = null; }
   }
   let simple = null;
   const out = {};
@@ -103,7 +115,7 @@ async function lookupAll(env) {
       };
       continue;
     }
-    if (!simple) simple = await listWithoutKey(); // throws if Steam doesn't answer
+    if (!simple) simple = await listWithoutKey(ip); // throws if Steam doesn't answer
     out[id] = { online: Boolean(pickServer(simple, srv.ports)), players: null, maxPlayers: null };
   }
   return out;
@@ -121,10 +133,10 @@ function pickServer(servers, ports) {
 
 // Full details: name and player count. Needs a Steam Web API key.
 // Steam only lists the servers when the filter includes Enshrouded's app ID.
-async function listWithKey(key) {
+async function listWithKey(key, ip) {
   const api = new URL("https://api.steampowered.com/IGameServersService/GetServerList/v1/");
   api.searchParams.set("key", key);
-  api.searchParams.set("filter", `\\appid\\${ENSHROUDED_APPID}\\gameaddr\\${SERVER_IP}`);
+  api.searchParams.set("filter", `\\appid\\${ENSHROUDED_APPID}\\gameaddr\\${ip}`);
   api.searchParams.set("limit", "20");
   const r = await fetch(api, { headers: { accept: "application/json" } });
   if (!r.ok) throw new Error(`Steam ${r.status}`);
@@ -133,15 +145,56 @@ async function listWithKey(key) {
 }
 
 // Online/offline only. Works with no key.
-async function listWithoutKey() {
+async function listWithoutKey(ip) {
   const api = new URL("https://api.steampowered.com/ISteamApps/GetServersAtAddress/v1/");
-  api.searchParams.set("addr", SERVER_IP);
+  api.searchParams.set("addr", ip);
   api.searchParams.set("format", "json");
   const r = await fetch(api, { headers: { accept: "application/json" } });
   if (!r.ok) throw new Error(`Steam ${r.status}`);
   const data = await r.json();
   if (!data?.response?.success) throw new Error("Steam lookup failed");
   return data.response.servers || [];
+}
+
+// ---------- public IP ----------
+// Saved as { ip, since, checkedAt, previous } under IP_KEY.
+
+async function currentIp(env) {
+  try {
+    const saved = env.HISTORY && (await env.HISTORY.get(IP_KEY, "json"));
+    if (saved && saved.ip) return saved.ip;
+  } catch { /* fall back */ }
+  return FALLBACK_IP;
+}
+
+// Ask Cloudflare where the tunnel on the server PC connects from. The tunnel keeps a few connections
+// open; take the IPv4 address most of them use. If the PC is off (no connections), keep the last one.
+async function refreshIp(env) {
+  if (!env.CF_API_TOKEN || !env.CF_ACCOUNT_ID || !env.TUNNEL_ID) return currentIp(env);
+  const r = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/cfd_tunnel/${env.TUNNEL_ID}/connections`,
+    { headers: { authorization: `Bearer ${env.CF_API_TOKEN}`, accept: "application/json" } },
+  );
+  if (!r.ok) throw new Error(`Cloudflare API ${r.status}`);
+  const data = await r.json();
+  const counts = {};
+  for (const client of data?.result || []) {
+    for (const c of client.conns || []) {
+      if (c.origin_ip && /^\d{1,3}(\.\d{1,3}){3}$/.test(c.origin_ip)) counts[c.origin_ip] = (counts[c.origin_ip] || 0) + 1;
+    }
+  }
+  const found = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  const saved = (await env.HISTORY.get(IP_KEY, "json")) || null;
+  const now = new Date().toISOString();
+  if (!found) return saved?.ip || FALLBACK_IP;
+  if (!saved || saved.ip !== found) {
+    console.log("public IP changed", saved?.ip || "(none)", "->", found);
+    await env.HISTORY.put(IP_KEY, JSON.stringify({ ip: found, since: now, checkedAt: now, previous: saved?.ip || null }));
+  } else if (Date.now() - Date.parse(saved.checkedAt || 0) > 3600e3) {
+    // Note the check about once an hour (KV writes are limited, so not every 5 minutes)
+    await env.HISTORY.put(IP_KEY, JSON.stringify({ ...saved, checkedAt: now }));
+  }
+  return found;
 }
 
 // ---------- history ----------
