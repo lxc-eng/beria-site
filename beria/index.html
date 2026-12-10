@@ -367,9 +367,9 @@ ol.steps.tight span{font-size:.93rem}
 .pane .modlist.names{grid-template-columns:repeat(auto-fill,minmax(14.5rem,1fr))}
 .pane .modlist.names .mod{align-items:center;grid-template-rows:auto}
 .pane .modlist.names .mod .glyph{grid-row:auto}
-.pane .join{grid-template-columns:1fr;padding:1rem}
+.pane .join{grid-template-columns:minmax(0,1fr);padding:1rem}
 .pane .join .join-actions{grid-column:1 / -1}
-@media (max-width:40rem){.pane .join{grid-template-columns:1fr}}
+@media (max-width:40rem){.pane .join{grid-template-columns:minmax(0,1fr)}}
 .pane .sub{font-size:1rem}
 .pane-foot{margin:1.4rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
 h2{font:600 clamp(2.1rem,4.2vw,2.9rem)/1.05 var(--serif);margin:0 0 .6rem;letter-spacing:-.015em;color:#f4f6fb}
@@ -387,6 +387,10 @@ h3{font:600 1.55rem/1.15 var(--serif);margin:0 0 .45rem;letter-spacing:-.005em;c
 .field{background:rgba(17,26,48,.8);border:1px solid var(--line);border-radius:var(--r-sm);padding:.85rem 1.05rem;display:flex;flex-direction:column;gap:.15rem}
 .field small{color:var(--muted);font-size:.82rem;font-weight:500;letter-spacing:.01em}
 .field code{font:600 clamp(1.15rem,2.6vw,1.45rem)/1.3 var(--mono);color:#fff;word-break:break-all;user-select:all;letter-spacing:.01em}
+/* The address stays on one line inside its box: the box never grows past the panel, and the text shrinks to fit (fitAddr) */
+.join{grid-template-columns:minmax(0,1fr)}
+.field{min-width:0}
+#addr{white-space:nowrap;word-break:normal;overflow:hidden}
 .join-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:.35rem}
 .join .note{margin:0}
 
@@ -724,6 +728,17 @@ document.title = CONFIG.name + " | Enshrouded Server";
 $("brandname").textContent = CONFIG.name;
 $("heroname").textContent = CONFIG.name;
 function addressOf(id){ return (CONFIG.host || CONFIG.ip) + ":" + CONFIG.servers[id].port; }
+// Shrink the address text just enough to fit its box on one line (never below 10 px)
+function fitAddr(){
+  var c = $("addr"); if (!c) return;
+  c.style.fontSize = "";
+  var avail = c.clientWidth, need = c.scrollWidth;
+  if (!avail || need <= avail) return;
+  var full = parseFloat(getComputedStyle(c).fontSize);
+  c.style.fontSize = Math.max(10, Math.floor(full * avail / need * 10) / 10 - .1) + "px";
+}
+if (window.ResizeObserver) new ResizeObserver(fitAddr).observe($("addr").parentElement);
+window.addEventListener("resize", fitAddr);
 $("crucible").textContent = CONFIG.crucibleCode;
 document.querySelectorAll(".ccode").forEach(function(e){ e.textContent = CONFIG.crucibleCode; });
 function setLink(id, url){
@@ -845,7 +860,7 @@ function setServer(id){
   document.body.setAttribute("data-server", id);
   document.querySelectorAll("button[data-server]").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-server") === id ? "true" : "false"); });
   var name = CONFIG.servers[id].name;
-  $("addr").textContent = addressOf(id);
+  $("addr").textContent = addressOf(id); fitAddr();
   $("h-join").textContent = "Join " + name;
   $("copymsg").textContent = "No password needed to join";
   $("p-map").setAttribute("data-mode", id);
@@ -1217,7 +1232,7 @@ function loadStatus(){
             if (d) statusCache[id] = d;
             // The Worker knows the servers' current public address; use it for Join and Copy address
             if (d && typeof d.ip === "string" && /^\d{1,3}(\.\d{1,3}){3}$/.test(d.ip) && d.ip !== CONFIG.ip) {
-              CONFIG.ip = d.ip; $("addr").textContent = addressOf(server);
+              CONFIG.ip = d.ip; $("addr").textContent = addressOf(server); fitAddr();
             }
             if (id === server) showStatus(d); },
           function(){ if (id === server) showStatus(null); });
