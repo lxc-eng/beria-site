@@ -696,7 +696,8 @@ ul.news a[target]::after{content:" \2197";color:var(--faint);font-size:.85em}
 // Edit these values to personalise the page.
 var CONFIG = {
   name: "Beria",
-  ip: "142.180.200.210", // shown until /api/status answers; the Worker finds the current public address by itself
+  host: "play.shroudberry.com", // the address players save: the Worker keeps it pointed at the current IP
+  ip: "142.180.200.210", // only used if host is empty; the Worker finds the current public address by itself
   kilnUrl: "https://frostdev.io/kiln/download",     // link to the latest Kiln client build
   crucibleCode: "NWG8-SRMG",   // Crucible code for the mod pack
   turnstileSiteKey: "0x4AAAAAAGXjJMDWGuHJy-M4",   // Cloudflare Turnstile site key for the suggestion box (public by design; empty = no challenge)
@@ -722,7 +723,7 @@ document.title = CONFIG.name + " | Enshrouded Server";
     s.textContent = c; s.style.animationDelay = (.15 + i * .07) + "s"; t.appendChild(s); }); })();
 $("brandname").textContent = CONFIG.name;
 $("heroname").textContent = CONFIG.name;
-function addressOf(id){ return CONFIG.ip + ":" + CONFIG.servers[id].port; }
+function addressOf(id){ return (CONFIG.host || CONFIG.ip) + ":" + CONFIG.servers[id].port; }
 $("crucible").textContent = CONFIG.crucibleCode;
 document.querySelectorAll(".ccode").forEach(function(e){ e.textContent = CONFIG.crucibleCode; });
 function setLink(id, url){
